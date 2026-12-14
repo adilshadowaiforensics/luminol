@@ -1,0 +1,8 @@
+# LUMINOL has no package dependencies (no package manifests). Dependabot here keeps the GitHub Actions used by the
+# workflows up to date; each action is pinned to a full commit SHA with its version in a comment.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

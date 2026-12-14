@@ -26,6 +26,33 @@ def touch(path, data=b"x", days_ago=0.0):
     os.utime(path, (t, t))
 
 
+
+def history_touch(path, data=b"https://chatgpt.com/", days_ago=0.0):
+    """Replace legacy byte-string stubs with real synthetic SQLite URL/visit records."""
+    import re
+    from history_fixtures import history
+    text = data.decode('utf-16-le', errors='ignore') if b'\0h\0t' in data else data.decode('latin1')
+    hosts = re.findall(r'(?:https?://)?((?:[A-Za-z0-9-]+\.)+(?:com|ai|org|net))(?:[^A-Za-z0-9.-]|$)', text)
+    history(path, tuple('https://' + host + '/' for host in hosts), engine='gecko' if str(path).endswith('places.sqlite') else 'chromium')
+    t = (NOW - timedelta(days=days_ago)).timestamp()
+    os.utime(path,(t,t))
+
+
+def make_sparse(stream):
+    """Mark an open file sparse (FSCTL_SET_SPARSE). Without it, seeking past the end and writing one byte makes NTFS
+    allocate every byte: a "sparse" 1 GiB test History used a real gigabyte of disk per run (found 20 Nov 2026). Reading
+    a sparse file returns the same zeros, so the tests check the same thing."""
+    import msvcrt
+    from ctypes import wintypes
+    k32 = ctypes.windll.kernel32
+    k32.DeviceIoControl.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD,
+                                    wintypes.LPVOID, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD), wintypes.LPVOID]
+    returned = wintypes.DWORD(0)
+    ok = k32.DeviceIoControl(msvcrt.get_osfhandle(stream.fileno()), 0x000900C4, None, 0, None, 0,
+                             ctypes.byref(returned), None)
+    assert ok, ctypes.WinError()
+
+
 def zone_mark(path, text, days_ago):
     # Writing an NTFS stream changes the file's own modified time to the real clock, so the
     # fixture time is set again afterwards (the old order made this test depend on the real month).
@@ -89,13 +116,13 @@ def profile(tmp_path_factory):
         touch(os.path.join(*path), b"PRIVATE_MODEL_TEXT", 0.4)
     # Chrome: history mentions chatgpt.com and gemini; claude.ai site storage changed 6 hours ago
     chrome = os.path.join(L, "Google", "Chrome", "User Data")
-    touch(os.path.join(chrome, "Default", "History"), b"SQLite format 3\x00...https://chatgpt.com/c/abc...gemini.google.com/app/x", 0.1)
+    history_touch(os.path.join(chrome, "Default", "History"), b"SQLite format 3\x00...https://chatgpt.com/c/abc...gemini.google.com/app/x", 0.1)
     touch(os.path.join(chrome, "Default", "IndexedDB", "https_claude.ai_0.indexeddb.leveldb", "000003.log"), b"x", 0.25)
     touch(os.path.join(chrome, "Default", "IndexedDB", "https_chatgpt.com_0.indexeddb.leveldb", "000003.log"),
           b"PRIVATE_WEB_TEXT", 0.25)
     # Edge profile whose history will be locked during one test
     edge = os.path.join(L, "Microsoft", "Edge", "User Data")
-    touch(os.path.join(edge, "Profile 1", "History"), b"SQLite format 3\x00 perplexity.ai", 2)
+    history_touch(os.path.join(edge, "Profile 1", "History"), b"SQLite format 3\x00 perplexity.ai", 2)
     # Notifications DB mentions the ChatGPT app
     touch(os.path.join(L, "Microsoft", "Windows", "Notifications", "wpndatabase.db"), b"...OpenAI.Codex_2p2nqsd0c76g0!App...", 0)
     # Downloads: one file from chatgpt.com (Mark of the Web), one from elsewhere, one without a mark
@@ -492,11 +519,9 @@ def test_dates_stay_gregorian_and_english_on_any_windows_calendar(profile, tmp_p
 def test_site_names_in_any_capitals_are_found_fast(tmp_path):
     prof = str(tmp_path / USER)
     hist = os.path.join(prof, "AppData", "Local", "Google", "Chrome", "User Data", "Default", "History")
-    # 9 MB file, mixed-case name placed across the 4 MB read boundary
-    data = bytearray(9 * 1024 * 1024)
-    name = b"https://ChatGPT.COM/c/abc"
-    data[4 * 1024 * 1024 - 10:4 * 1024 * 1024 - 10 + len(name)] = name
-    touch(hist, bytes(data))
+    # A mixed-case URL in a real database with large overflow records.
+    from history_fixtures import history
+    history(hist, ("https://ChatGPT.COM/c/abc",), title="x" * (9 * 1024 * 1024))
     out = tmp_path / "out"
     out.mkdir()
     t = time.time()
@@ -612,7 +637,7 @@ def test_real_report_shows_machine_names_as_text(tmp_path_factory):
     base = tmp_path_factory.mktemp("hostile-profile")
     prof = str(base / USER)
     name = "x' onmouseover='document.title=1' & Co"   # a real folder name: Windows allows ' and & but not < > "
-    touch(os.path.join(prof, "AppData", "Roaming", "Mozilla", "Firefox", "Profiles", name, "places.sqlite"),
+    history_touch(os.path.join(prof, "AppData", "Roaming", "Mozilla", "Firefox", "Profiles", name, "places.sqlite"),
           b"SQLite format 3\x00 chatgpt.com", 1)
     d, raw, page = run(prof, str(tmp_path_factory.mktemp("hostile-out")))
     ff = [p for p in item(d, "browser-history")["result"]["profiles"] if p["browser"] == "Firefox"][0]

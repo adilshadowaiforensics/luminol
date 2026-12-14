@@ -6,8 +6,19 @@ Free Windows check from Shadow AI Forensics (shadowaiforensics.com). Apache Lice
 LIMITS
 - A missing result does not prove AI was not used. Cleared history, private windows and use on another account or device may leave no trace for this check.
 - The check searches known locations in the current Windows account. It cannot show what vendors hold in an
-  account, what is on another device, or what was deleted before the check. Files whose full path is longer than
-  260 characters are not read; the report marks that location as not fully checked.
+  account, what is on another device, or what was deleted before the check. Files with full paths longer than
+  260 characters are searched. A location that cannot be opened is reported as could not check, with its reason,
+  never as not found.
+- LUMINOL 0.1.2 reads Chrome, Edge, Brave, Vivaldi and Opera from their standard profile folders, and every
+  Firefox profile listed in Firefox's profiles.ini, including profiles stored outside the default folder; a
+  Firefox profile on a drive that is not connected is reported as could not check, and one on a network share is
+  not read. Browsers installed from the Microsoft Store, portable copies, and Chrome, Edge, Brave, Vivaldi or
+  Opera set to use a custom profile folder are outside this version's scope.
+- The ChatGPT desktop app has a built-in browser that keeps its own history; LUMINOL 0.1.2 does not check it, so
+  browsing done inside the app is not covered by this version.
+- LUMINOL 0.1.2 does not check the older ChatGPT desktop app, installed as the package OpenAI.ChatGPT-Desktop;
+  on a computer that still has that version, the report can say the ChatGPT desktop app was not found while it
+  is there.
 - It checks the Windows account it runs in; run it in the account of the person whose computer it is.
 - If you suspect a specific person, do not ask them to run it. Have IT run it, take a sealed snapshot first, or
   contact us.
@@ -27,11 +38,11 @@ RUN IT
    with a reported fallback to Desktop\LUMINOL or the user's temporary folder if Documents is unavailable.
 
 Run it as the person whose Windows account is being checked. No administrator rights are required where the
-endpoint's script policy allows PowerShell. Close web browsers first for a more complete browser-history check.
+endpoint's script policy allows PowerShell. Close your browsers before you run the check. First check whether a browser is set to clear its history or site data when it closes: closing that browser would delete the evidence, so leave it open. If a browser is still open, LUMINOL tells you which, and the result for that browser may be incomplete.
 
 WHAT THE CHECK READS
-The check reads file names, sizes and dates; checks whether listed AI site names appear in browser history and
-the Windows notification database; and checks downloaded files' Mark of the Web for a listed AI site. It reports
+The check reads file names, sizes and dates; reads visited browser URL records to match listed hosts;
+checks AI app names in the Windows notification database; and checks downloaded files' Mark of the Web for a listed AI site. It reports
 site matches, not surrounding text. The report includes sourced clocks, partial or unreadable checks, suggested
 next steps and a preservation notice that is a draft for your counsel to adapt. The profile folder appears as
 %USERPROFILE% in the report, not the Windows user name.
@@ -51,3 +62,7 @@ CONTACT
 Running this for an organisation? We offer a free 15-minute deadline call: email contact@shadowaiforensics.com with
 the subject "Deadline call". Ran it at work? Forward the report to your IT, legal or compliance team: it shows the
 date the evidence on this computer starts to disappear.
+
+Browser history is read from private temporary copies of the database and its WAL/journal companions.
+The copies are deleted after checking. A locked, unstable or invalid source is reported as not fully checked.
+The URL reader uses Windows winsqlite3.dll through a PowerShell-compiled C# helper; no extra binary is shipped.

@@ -1,6 +1,6 @@
 {
   "schema": "luminol.catalog/1",
-  "catalog_version": "2026-10-17",
+  "catalog_version": "2026-12-08-0.1.2",
   "lab_note": "Lab observations came from one Windows 10 machine in October 2026; each measured item names its tested app version and observation date where recorded. Results may differ on other machines. Vendor windows are subject to the vendor's stated exceptions.",
   "sources": {
     "LAB-EXP001": { "label": "SAF lab EXP-001: ChatGPT desktop Store package OpenAI.Codex 26.928, 2 October 2026, one run with daily follow-up", "kind": "measured" },
@@ -16,20 +16,54 @@
     "NOT-MEASURED": { "label": "Not measured yet in the SAF lab", "kind": "unknown" }
   },
   "services": [
-    { "id": "chatgpt", "name": "ChatGPT", "domains": ["chatgpt.com", "chat.openai.com"] },
-    { "id": "claude", "name": "Claude", "domains": ["claude.ai"] },
-    { "id": "gemini", "name": "Gemini", "domains": ["gemini.google.com"] },
-    { "id": "copilot", "name": "Microsoft Copilot", "domains": ["copilot.microsoft.com"] },
-    { "id": "perplexity", "name": "Perplexity", "domains": ["perplexity.ai"] },
-    { "id": "deepseek", "name": "DeepSeek", "domains": ["chat.deepseek.com"] },
-    { "id": "grok", "name": "Grok", "domains": ["grok.com"] },
-    { "id": "mistral", "name": "Mistral Le Chat", "domains": ["chat.mistral.ai"] }
+    {"id": "chatgpt", "name": "ChatGPT", "domains": ["chatgpt.com", "chat.openai.com"], "host_match": "include_subdomains", "vendor_url": "https://chatgpt.com/", "lab_status": "lab_tested", "lab_edge_version": "159.0.4402.55", "lab_tested_date": "12 Dec 2026"},
+    {"id": "claude", "name": "Claude", "domains": ["claude.ai"], "host_match": "include_subdomains", "vendor_url": "https://claude.ai/", "lab_status": "lab_tested", "lab_edge_version": "159.0.4402.55", "lab_tested_date": "12 Dec 2026"},
+    {"id": "gemini", "name": "Gemini", "domains": ["gemini.google.com"], "host_match": "exact", "vendor_url": "https://gemini.google.com/", "lab_status": "lab_tested", "lab_edge_version": "159.0.4402.55", "lab_tested_date": "12 Dec 2026"},
+    {"id": "copilot", "name": "Microsoft Copilot", "domains": ["copilot.microsoft.com", "copilot.com"], "host_match": "exact", "vendor_url": "https://copilot.microsoft.com/", "lab_status": "lab_tested", "lab_edge_version": "159.0.4402.55", "lab_tested_date": "12 Dec 2026"},
+    {"id": "perplexity", "name": "Perplexity", "domains": ["perplexity.ai"], "host_match": "include_subdomains", "vendor_url": "https://www.perplexity.ai/", "lab_status": "lab_tested", "lab_edge_version": "159.0.4402.55", "lab_tested_date": "12 Dec 2026"},
+    {"id": "deepseek", "name": "DeepSeek", "domains": ["chat.deepseek.com"], "host_match": "exact", "vendor_url": "https://www.deepseek.com/", "lab_status": "not_lab_tested"},
+    {"id": "grok", "name": "Grok", "domains": ["grok.com"], "host_match": "include_subdomains", "vendor_url": "https://grok.com/", "lab_status": "not_lab_tested"},
+    {"id": "mistral", "name": "Mistral Le Chat", "domains": ["chat.mistral.ai"], "host_match": "exact", "vendor_url": "https://mistral.ai/products/le-chat", "lab_status": "not_lab_tested"},
+    {"id": "poe", "name": "Poe", "domains": ["poe.com"], "host_match": "exact", "vendor_url": "https://poe.com/", "lab_status": "not_lab_tested"},
+    {"id": "character", "name": "Character.AI", "domains": ["character.ai"], "host_match": "exact", "vendor_url": "https://support.character.ai/hc/en-us/articles/50608869548699-2-Creating-a-Character-Quickstart-Guide-%CF%89", "lab_status": "not_lab_tested"},
+    {"id": "aistudio", "name": "Google AI Studio", "domains": ["aistudio.google.com"], "host_match": "exact", "vendor_url": "https://aistudio.google.com/docs/ai-studio-quickstart", "lab_status": "not_lab_tested"},
+    {"id": "notebooklm", "name": "NotebookLM / Gemini Notebook", "domains": ["notebooklm.google.com", "notebook.google.com"], "host_match": "exact", "vendor_url": "https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/", "lab_status": "not_lab_tested"},
+    {"id": "qwen", "name": "Qwen Chat", "domains": ["chat.qwen.ai", "qwen.ai"], "host_match": "exact", "vendor_url": "https://qwen.ai/cookies-notice", "lab_status": "not_lab_tested"},
+    {"id": "kimi", "name": "Kimi", "domains": ["kimi.com", "www.kimi.com"], "host_match": "exact", "vendor_url": "https://www.kimi.com/help/new-user-guide/overview", "lab_status": "not_lab_tested"},
+    {"id": "meta-ai", "name": "Meta AI", "domains": ["meta.ai", "www.meta.ai"], "host_match": "exact", "vendor_url": "https://www.meta.com/help/artificial-intelligence/943942350800511/", "lab_status": "not_lab_tested"},
+    {"id": "pi", "name": "Pi", "domains": ["pi.ai"], "host_match": "exact", "vendor_url": "https://pi.ai/", "lab_status": "not_lab_tested"},
+    {"id": "z-ai", "name": "Z.ai", "domains": ["chat.z.ai"], "host_match": "exact", "vendor_url": "https://chat.z.ai/", "lab_status": "not_lab_tested"},
+    {"id": "m365-copilot", "name": "Microsoft 365 Copilot web", "domains": ["copilot.cloud.microsoft"], "host_match": "exact", "vendor_url": "https://learn.microsoft.com/en-us/copilot/plan/copilot-overview", "lab_status": "not_lab_tested"},
+    {"id": "v0", "name": "v0", "domains": ["v0.app"], "host_match": "exact", "vendor_url": "https://v0.app/", "lab_status": "not_lab_tested"},
+    {"id": "bolt", "name": "Bolt", "domains": ["bolt.new"], "host_match": "exact", "vendor_url": "https://bolt.new/", "lab_status": "not_lab_tested"},
+    {"id": "lovable", "name": "Lovable", "domains": ["lovable.dev"], "host_match": "exact", "vendor_url": "https://lovable.dev/", "lab_status": "not_lab_tested"},
+    {"id": "replit", "name": "Replit", "domains": ["replit.com"], "host_match": "exact", "vendor_url": "https://replit.com/", "lab_status": "not_lab_tested"}
   ],
+  "browsers": [
+    {"id": "chrome", "name": "Chrome", "root": "%LOCALAPPDATA%\\Google\\Chrome\\User Data", "engine": "chromium", "read": true},
+    {"id": "edge", "name": "Edge", "root": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data", "engine": "chromium", "read": true},
+    {"id": "brave", "name": "Brave", "root": "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data", "engine": "chromium", "read": true},
+    {"id": "vivaldi", "name": "Vivaldi", "root": "%LOCALAPPDATA%\\Vivaldi\\User Data", "engine": "chromium", "read": true},
+    {"id": "opera", "name": "Opera", "root": "%APPDATA%\\Opera Software", "engine": "chromium", "read": true},
+    {"id": "firefox", "name": "Firefox", "root": "%APPDATA%\\Mozilla\\Firefox\\Profiles", "engine": "gecko", "read": true},
+    {"id": "arc", "name": "Arc", "root": null, "engine": "chromium", "read": false, "reason": "Default layout not validated for this release; not read."},
+    {"id": "comet", "name": "Comet", "root": null, "engine": "chromium", "read": false, "reason": "Default layout not validated for this release; not read."},
+    {"id": "zen", "name": "Zen", "root": null, "engine": "gecko", "read": false, "reason": "Default layout not validated for this release; not read."},
+    {"id": "chrome-beta", "name": "Chrome Beta", "root": "%LOCALAPPDATA%\\Google\\Chrome Beta\\User Data", "engine": "chromium", "read": true},
+    {"id": "chrome-dev", "name": "Chrome Dev", "root": "%LOCALAPPDATA%\\Google\\Chrome Dev\\User Data", "engine": "chromium", "read": true},
+    {"id": "chrome-canary", "name": "Chrome Canary", "root": "%LOCALAPPDATA%\\Google\\Chrome SxS\\User Data", "engine": "chromium", "read": true},
+    {"id": "edge-beta", "name": "Edge Beta", "root": "%LOCALAPPDATA%\\Microsoft\\Edge Beta\\User Data", "engine": "chromium", "read": true},
+    {"id": "edge-dev", "name": "Edge Dev", "root": "%LOCALAPPDATA%\\Microsoft\\Edge Dev\\User Data", "engine": "chromium", "read": true},
+    {"id": "edge-canary", "name": "Edge Canary", "root": "%LOCALAPPDATA%\\Microsoft\\Edge SxS\\User Data", "engine": "chromium", "read": true}
+  ],
+  "scope": {"app_store_ids": ["chatgpt-desktop-prompt-history", "chatgpt-desktop-logs", "codex-agent-sessions", "codex-agent-logs", "codex-agent-threads", "claude-desktop-data", "claude-code-transcripts", "cursor-chat-store", "vscode-agent-tasks", "local-ai-models"]},
   "items": [
     {
       "id": "chatgpt-desktop-prompt-history",
       "tool": "ChatGPT desktop app",
       "service": "chatgpt",
+      "apps": ["chatgpt-desktop"],
+      "tested_versions": {"chatgpt-desktop": ["26.928"]},
       "evidence": "Prompt history kept by the ChatGPT desktop app",
       "why": "The ChatGPT desktop app can keep a typed-prompt record. LUMINOL reports its existence and age, not its text.",
       "detect": { "kind": "files", "paths": ["%USERPROFILE%\\.codex\\.codex-global-state.json", "%USERPROFILE%\\.codex\\.codex-global-state.json.bak"] },
@@ -42,6 +76,8 @@
       "id": "chatgpt-desktop-logs",
       "tool": "ChatGPT desktop app",
       "service": "chatgpt",
+      "apps": ["chatgpt-desktop"],
+      "tested_versions": {"chatgpt-desktop": ["26.928"]},
       "evidence": "App log files",
       "why": "In the lab run, these app logs recorded when chats started.",
       "detect": { "kind": "files", "paths": ["%LOCALAPPDATA%\\Codex\\Logs\\**\\*.log", "%LOCALAPPDATA%\\Packages\\OpenAI.Codex_*\\LocalCache\\Local\\Codex\\Logs\\**\\*.log"] },
@@ -54,9 +90,11 @@
       "id": "codex-agent-sessions",
       "tool": "ChatGPT / Codex agent",
       "service": "chatgpt",
+      "apps": ["codex"],
+      "tested_versions": {"codex": []},
       "evidence": "Agent session files",
       "why": "Agent sessions and their replies stored on disk.",
-      "detect": { "kind": "files", "paths": ["%USERPROFILE%\\.codex\\sessions\\**\\*.jsonl", "%USERPROFILE%\\.codex\\archived_sessions\\**\\*.jsonl"] },
+      "detect": { "kind": "files", "paths": ["%USERPROFILE%\\.codex\\sessions\\**\\*.jsonl", "%USERPROFILE%\\.codex\\sessions\\**\\*.jsonl.zst", "%USERPROFILE%\\.codex\\archived_sessions\\**\\*.jsonl", "%USERPROFILE%\\.codex\\archived_sessions\\**\\*.jsonl.zst"] },
       "clock": { "type": "until_user_deletes", "unit": "thread", "note": "Lifetime not measured for a recorded app version. Treat these files as at risk while threads can be deleted, archived or cleared in the app." },
       "source": "NOT-MEASURED",
       "also": ["LAB-MARKS"],
@@ -67,9 +105,11 @@
       "id": "codex-agent-logs",
       "tool": "ChatGPT / Codex agent",
       "service": "chatgpt",
+      "apps": ["codex"],
+      "tested_versions": {"codex": []},
       "evidence": "Agent debug log database",
       "why": "This agent log database can contain requests, commands and times.",
-      "detect": { "kind": "files", "paths": ["%USERPROFILE%\\.codex\\logs_*.sqlite"] },
+      "detect": { "kind": "files", "paths": ["%USERPROFILE%\\.codex\\logs_*.sqlite", "%USERPROFILE%\\.codex\\logs_*.sqlite-wal", "%USERPROFILE%\\.codex\\logs_*.sqlite-shm"] },
       "clock": { "type": "until_user_deletes", "unit": "thread", "note": "Lifetime not measured for a recorded app version. Treat these files as at risk while threads can be deleted, archived or cleared in the app." },
       "source": "NOT-MEASURED",
       "action": "Preserve this file now, before any agent thread is deleted.",
@@ -79,9 +119,11 @@
       "id": "codex-agent-threads",
       "tool": "ChatGPT / Codex agent",
       "service": "chatgpt",
+      "apps": ["codex"],
+      "tested_versions": {"codex": []},
       "evidence": "Agent thread databases",
       "why": "These databases can contain agent-thread records, commands, folders and times.",
-      "detect": { "kind": "files", "paths": ["%USERPROFILE%\\.codex\\state_*.sqlite", "%USERPROFILE%\\.codex\\thread_history_*.sqlite"] },
+      "detect": { "kind": "files", "paths": ["%USERPROFILE%\\.codex\\state_*.sqlite", "%USERPROFILE%\\.codex\\state_*.sqlite-wal", "%USERPROFILE%\\.codex\\state_*.sqlite-shm", "%USERPROFILE%\\.codex\\thread_history_*.sqlite", "%USERPROFILE%\\.codex\\thread_history_*.sqlite-wal", "%USERPROFILE%\\.codex\\thread_history_*.sqlite-shm"] },
       "clock": { "type": "until_user_deletes", "unit": "thread", "note": "Lifetime not measured for a recorded app version. Treat these files as at risk while threads can be deleted, archived or cleared in the app." },
       "source": "NOT-MEASURED",
       "action": "Preserve these files now, before any agent thread is deleted.",
@@ -91,6 +133,8 @@
       "id": "claude-desktop-data",
       "tool": "Claude desktop app",
       "service": "claude",
+      "apps": ["claude-desktop"],
+      "tested_versions": {"claude-desktop": []},
       "evidence": "Claude desktop app data folder",
       "why": "App storage for the Claude desktop app.",
       "detect": { "kind": "files", "paths": ["%APPDATA%\\Claude\\**\\*", "%LOCALAPPDATA%\\Claude-Data\\claude_*\\**\\*", "%LOCALAPPDATA%\\Claude\\logs\\*.log", "%LOCALAPPDATA%\\Packages\\Claude_*\\LocalCache\\Roaming\\Claude\\**\\*"], "exclude_names": [".user-data-left*"] },
@@ -103,6 +147,8 @@
       "id": "claude-code-transcripts",
       "tool": "Claude Code",
       "service": "claude",
+      "apps": ["claude-code"],
+      "tested_versions": {"claude-code": []},
       "evidence": "Claude Code session transcripts",
       "why": "Full transcripts of coding-agent sessions, per project.",
       "detect": { "kind": "files", "paths": ["%USERPROFILE%\\.claude\\projects\\**\\*.jsonl"] },
@@ -115,6 +161,8 @@
       "id": "cursor-chat-store",
       "tool": "Cursor",
       "service": null,
+      "apps": ["cursor"],
+      "tested_versions": {"cursor": []},
       "evidence": "Cursor editor chat and agent store",
       "why": "This Cursor data store may contain AI chat and agent history.",
       "detect": { "kind": "files", "paths": ["%APPDATA%\\Cursor\\User\\globalStorage\\state.vscdb"] },
@@ -127,6 +175,8 @@
       "id": "vscode-agent-tasks",
       "tool": "VS Code AI agents (Cline, Roo, Kilo)",
       "service": null,
+      "apps": ["cline", "roo", "kilo"],
+      "tested_versions": {"cline": [], "roo": [], "kilo": []},
       "evidence": "Agent task histories",
       "why": "These extension task folders may contain agent conversations.",
       "detect": { "kind": "files", "paths": ["%APPDATA%\\Code\\User\\globalStorage\\saoudrizwan.claude-dev\\tasks\\**\\*", "%APPDATA%\\Code\\User\\globalStorage\\rooveterinaryinc.roo-cline\\tasks\\**\\*", "%APPDATA%\\Code\\User\\globalStorage\\kilocode.kilo-code\\tasks\\**\\*"] },
@@ -139,6 +189,8 @@
       "id": "local-ai-models",
       "tool": "Local AI (Ollama, LM Studio, GPT4All, Jan, AnythingLLM)",
       "service": null,
+      "apps": ["ollama", "lmstudio", "gpt4all", "jan", "anythingllm"],
+      "tested_versions": {"ollama": [], "lmstudio": [], "gpt4all": [], "jan": [], "anythingllm": []},
       "evidence": "Local AI app folders",
       "why": "These folders may contain local models and saved chat threads. Data processed locally can still be evidence.",
       "detect": { "kind": "files", "paths": ["%USERPROFILE%\\.ollama\\**\\*", "%LOCALAPPDATA%\\Ollama\\*.log", "%USERPROFILE%\\.lmstudio\\**\\*", "%USERPROFILE%\\.cache\\lm-studio\\**\\*", "%LOCALAPPDATA%\\nomic.ai\\GPT4All\\**\\*", "%APPDATA%\\Jan\\data\\threads\\**\\*", "%APPDATA%\\anythingllm-desktop\\storage\\**\\*"] },
@@ -151,8 +203,10 @@
       "id": "browser-history",
       "tool": "Web browsers",
       "service": "*",
+      "apps": ["chrome", "edge", "brave", "vivaldi", "opera", "firefox"],
+      "tested_versions": {"chrome": [], "edge": [], "brave": [], "vivaldi": [], "opera": [], "firefox": []},
       "evidence": "AI sites in browser history",
-      "why": "Shows which listed AI site names appear in the browser history files it could read. A match does not prove what a person viewed or said.",
+      "why": "Shows listed AI sites in visited page URL records from browser history it could read. A match does not prove what a person viewed or said.",
       "detect": { "kind": "browser_history" },
       "clock": { "type": "rolling", "days": 90, "applies_to": "chromium", "note": "Google's Chrome Help says its History lists the last 90 days. That page does not establish how long a local History file retains every visit; Edge, Brave and Firefox were not separately measured." },
       "source": "GOOGLE-CHROME",
@@ -163,6 +217,8 @@
       "id": "claude-web-storage",
       "tool": "Claude (web)",
       "service": "claude",
+      "apps": ["chrome", "edge", "brave", "vivaldi", "opera"],
+      "tested_versions": {"chrome": ["154"], "edge": [], "brave": [], "vivaldi": [], "opera": []},
       "evidence": "claude.ai storage inside the browser",
       "why": "Can hold recent prompt and reply text from claude.ai.",
       "detect": { "kind": "site_storage", "origins": ["https_claude.ai_0"] },
@@ -175,6 +231,8 @@
       "id": "chatgpt-web-storage",
       "tool": "ChatGPT (web)",
       "service": "chatgpt",
+      "apps": ["chrome", "edge", "brave", "vivaldi", "opera"],
+      "tested_versions": {"chrome": ["154"], "edge": [], "brave": [], "vivaldi": [], "opera": []},
       "evidence": "chatgpt.com storage inside the browser",
       "why": "A local storage folder can exist without chat text. In one Chrome 154 lab run on 3 October 2026, deleted-chat text was absent.",
       "detect": { "kind": "site_storage", "origins": ["https_chatgpt.com_0"] },
@@ -187,6 +245,8 @@
       "id": "ai-notifications",
       "tool": "Windows",
       "service": "*",
+      "apps": [],
+      "tested_versions": {},
       "evidence": "Windows notifications from AI apps",
       "why": "Notification history can include the first words of an AI reply.",
       "detect": { "kind": "needles", "paths": ["%LOCALAPPDATA%\\Microsoft\\Windows\\Notifications\\wpndatabase.db", "%LOCALAPPDATA%\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal"], "needles": ["OpenAI.ChatGPT", "OpenAI.Codex", "Claude", "chatgpt", "Copilot"] },
@@ -199,6 +259,8 @@
       "id": "ai-downloads",
       "tool": "Windows",
       "service": "*",
+      "apps": [],
+      "tested_versions": {},
       "evidence": "Files downloaded from AI sites",
       "why": "Some downloaded files carry a Windows source-site mark. LUMINOL reports a match when that mark names a listed AI site.",
       "detect": { "kind": "downloads", "folders": ["%USERPROFILE%\\Downloads", "%USERPROFILE%\\Desktop", "%USERPROFILE%\\Documents"], "max_depth": 2, "max_files": 20000 },
@@ -211,6 +273,8 @@
       "id": "recent-files",
       "tool": "Windows",
       "service": null,
+      "apps": [],
+      "tested_versions": {},
       "evidence": "Recently opened files list",
       "why": "Recently opened-file shortcuts may identify documents to review. They do not show whether a document was uploaded or pasted into an AI tool.",
       "detect": { "kind": "files", "paths": ["%APPDATA%\\Microsoft\\Windows\\Recent\\*.lnk"] },
@@ -223,6 +287,8 @@
       "id": "cloud-chatgpt",
       "tool": "ChatGPT account (OpenAI servers)",
       "service": "chatgpt",
+      "apps": [],
+      "tested_versions": {},
       "evidence": "Chats stored in the ChatGPT account",
       "why": "The account may hold conversation records that this local check cannot inspect.",
       "detect": { "kind": "service_seen", "service": "chatgpt" },
@@ -236,6 +302,8 @@
       "id": "cloud-claude",
       "tool": "Claude account (Anthropic servers)",
       "service": "claude",
+      "apps": [],
+      "tested_versions": {},
       "evidence": "Chats stored in the Claude account",
       "why": "The account may hold conversation records that this local check cannot inspect.",
       "detect": { "kind": "service_seen", "service": "claude" },
@@ -249,6 +317,8 @@
       "id": "cloud-gemini",
       "tool": "Gemini (Google account)",
       "service": "gemini",
+      "apps": [],
+      "tested_versions": {},
       "evidence": "Gemini Apps Activity in the Google account",
       "why": "With Keep Activity on, a personal Google account stores Gemini Apps activity; this local check cannot inspect it.",
       "detect": { "kind": "service_seen", "service": "gemini" },
@@ -258,6 +328,317 @@
       "hold": "Do not delete Gemini Apps Activity or shorten its auto-delete period. Export it with Google Takeout now."
     }
   ],
+  "apps": {
+    "chatgpt-desktop": {
+      "name": "ChatGPT desktop app",
+      "presence_paths": [
+        "%USERPROFILE%\\.codex\\.codex-global-state.json",
+        "%USERPROFILE%\\.codex\\.codex-global-state.json.bak",
+        "%LOCALAPPDATA%\\Codex\\Logs"
+      ],
+      "version_sources": [
+        {
+          "kind": "appx",
+          "path": "%LOCALAPPDATA%\\Packages\\OpenAI.Codex_*\\AppxManifest.xml"
+        },
+        {
+          "kind": "appx",
+          "path": "%PROGRAMFILES%\\WindowsApps\\OpenAI.Codex_*\\AppxManifest.xml"
+        },
+        {
+          "kind": "appx",
+          "path": "%PROGRAMFILES%\\WindowsApps\\OpenAI.ChatGPT_*\\AppxManifest.xml"
+        }
+      ]
+    },
+    "codex": {
+      "name": "ChatGPT / Codex agent",
+      "presence_paths": [
+        "%USERPROFILE%\\.codex\\sessions",
+        "%USERPROFILE%\\.codex\\archived_sessions",
+        "%USERPROFILE%\\.codex\\logs_*.sqlite",
+        "%USERPROFILE%\\.codex\\logs_*.sqlite-wal",
+        "%USERPROFILE%\\.codex\\logs_*.sqlite-shm",
+        "%USERPROFILE%\\.codex\\state_*.sqlite",
+        "%USERPROFILE%\\.codex\\state_*.sqlite-wal",
+        "%USERPROFILE%\\.codex\\state_*.sqlite-shm",
+        "%USERPROFILE%\\.codex\\thread_history_*.sqlite",
+        "%USERPROFILE%\\.codex\\thread_history_*.sqlite-wal",
+        "%USERPROFILE%\\.codex\\thread_history_*.sqlite-shm"
+      ],
+      "version_sources": [
+        {
+          "kind": "json",
+          "path": "%APPDATA%\\npm\\node_modules\\@openai\\codex\\package.json"
+        },
+        {
+          "kind": "file_version",
+          "path": "%USERPROFILE%\\.local\\bin\\codex.exe"
+        }
+      ]
+    },
+    "claude-desktop": {
+      "name": "Claude desktop app",
+      "presence_paths": [
+        "%APPDATA%\\Claude",
+        "%LOCALAPPDATA%\\Claude-Data"
+      ],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\AnthropicClaude\\claude.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\AnthropicClaude\\app-*\\claude.exe"
+        },
+        {
+          "kind": "appx",
+          "path": "%PROGRAMFILES%\\WindowsApps\\Claude_*\\AppxManifest.xml"
+        }
+      ]
+    },
+    "claude-code": {
+      "name": "Claude Code",
+      "presence_paths": [
+        "%USERPROFILE%\\.claude\\projects"
+      ],
+      "version_sources": [
+        {
+          "kind": "json",
+          "path": "%APPDATA%\\npm\\node_modules\\@anthropic-ai\\claude-code\\package.json"
+        },
+        {
+          "kind": "file_version",
+          "path": "%USERPROFILE%\\.local\\bin\\claude.exe"
+        }
+      ]
+    },
+    "cursor": {
+      "name": "Cursor",
+      "presence_paths": [
+        "%APPDATA%\\Cursor"
+      ],
+      "version_sources": [
+        {
+          "kind": "json",
+          "path": "%LOCALAPPDATA%\\Programs\\cursor\\resources\\app\\package.json"
+        },
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\Programs\\cursor\\Cursor.exe"
+        }
+      ]
+    },
+    "chrome": {
+      "name": "Chrome",
+      "presence_paths": ["%LOCALAPPDATA%\\Google\\Chrome\\User Data", "%LOCALAPPDATA%\\Google\\Chrome Beta\\User Data", "%LOCALAPPDATA%\\Google\\Chrome Dev\\User Data", "%LOCALAPPDATA%\\Google\\Chrome SxS\\User Data"],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILES%\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILESX86%\\Google\\Chrome\\Application\\chrome.exe"
+        }
+      ]
+    },
+    "edge": {
+      "name": "Edge",
+      "presence_paths": ["%LOCALAPPDATA%\\Microsoft\\Edge\\User Data", "%LOCALAPPDATA%\\Microsoft\\Edge Beta\\User Data", "%LOCALAPPDATA%\\Microsoft\\Edge Dev\\User Data", "%LOCALAPPDATA%\\Microsoft\\Edge SxS\\User Data"],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\Application\\msedge.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILES%\\Microsoft\\Edge\\Application\\msedge.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILESX86%\\Microsoft\\Edge\\Application\\msedge.exe"
+        }
+      ]
+    },
+    "brave": {
+      "name": "Brave",
+      "presence_paths": [
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data"
+      ],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILES%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILESX86%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe"
+        }
+      ]
+    },
+    "vivaldi": {
+      "name": "Vivaldi",
+      "presence_paths": [
+        "%LOCALAPPDATA%\\Vivaldi\\User Data"
+      ],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\Vivaldi\\Application\\vivaldi.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILES%\\Vivaldi\\Application\\vivaldi.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILESX86%\\Vivaldi\\Application\\vivaldi.exe"
+        }
+      ]
+    },
+    "opera": {
+      "name": "Opera",
+      "presence_paths": [
+        "%APPDATA%\\Opera Software"
+      ],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\Programs\\Opera\\Application\\opera.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILES%\\Programs\\Opera\\Application\\opera.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILESX86%\\Programs\\Opera\\Application\\opera.exe"
+        }
+      ]
+    },
+    "firefox": {
+      "name": "Firefox",
+      "presence_paths": [
+        "%APPDATA%\\Mozilla\\Firefox\\Profiles"
+      ],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILES%\\Mozilla Firefox\\firefox.exe"
+        },
+        {
+          "kind": "file_version",
+          "path": "%PROGRAMFILESX86%\\Mozilla Firefox\\firefox.exe"
+        }
+      ]
+    },
+    "cline": {
+      "name": "Cline",
+      "presence_paths": [
+        "%APPDATA%\\Code\\User\\globalStorage\\saoudrizwan.claude-dev"
+      ],
+      "version_sources": [
+        {
+          "kind": "json",
+          "path": "%USERPROFILE%\\.vscode\\extensions\\saoudrizwan.claude-dev-*\\package.json"
+        }
+      ]
+    },
+    "roo": {
+      "name": "Roo",
+      "presence_paths": [
+        "%APPDATA%\\Code\\User\\globalStorage\\rooveterinaryinc.roo-cline"
+      ],
+      "version_sources": [
+        {
+          "kind": "json",
+          "path": "%USERPROFILE%\\.vscode\\extensions\\rooveterinaryinc.roo-cline-*\\package.json"
+        }
+      ]
+    },
+    "kilo": {
+      "name": "Kilo",
+      "presence_paths": [
+        "%APPDATA%\\Code\\User\\globalStorage\\kilocode.kilo-code"
+      ],
+      "version_sources": [
+        {
+          "kind": "json",
+          "path": "%USERPROFILE%\\.vscode\\extensions\\kilocode.kilo-code-*\\package.json"
+        }
+      ]
+    },
+    "ollama": {
+      "name": "Ollama",
+      "presence_paths": [
+        "%USERPROFILE%\\.ollama"
+      ],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe"
+        }
+      ]
+    },
+    "lmstudio": {
+      "name": "LM Studio",
+      "presence_paths": [
+        "%USERPROFILE%\\.lmstudio"
+      ],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\Programs\\LM Studio\\LM Studio.exe"
+        }
+      ]
+    },
+    "gpt4all": {
+      "name": "GPT4All",
+      "presence_paths": [
+        "%LOCALAPPDATA%\\nomic.ai\\GPT4All"
+      ],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\nomic.ai\\GPT4All\\bin\\chat.exe"
+        }
+      ]
+    },
+    "jan": {
+      "name": "Jan",
+      "presence_paths": [
+        "%APPDATA%\\Jan"
+      ],
+      "version_sources": [
+        {
+          "kind": "file_version",
+          "path": "%LOCALAPPDATA%\\Programs\\jan\\Jan.exe"
+        }
+      ]
+    },
+    "anythingllm": {
+      "name": "AnythingLLM",
+      "presence_paths": [
+        "%APPDATA%\\anythingllm-desktop"
+      ],
+      "version_sources": [
+        {
+          "kind": "json",
+          "path": "%LOCALAPPDATA%\\Programs\\AnythingLLM\\resources\\app\\package.json"
+        }
+      ]
+    }
+  },
   "cannot_answer": [
     "Whether browser history or files were cleared or deleted before this check. A cleared history looks the same to LUMINOL as one with no AI visits. A forensic triage can look for signs of clearing.",
     "What was typed or answered. LUMINOL checks where evidence exists and when it was last changed without reading conversation text.",
@@ -265,6 +646,7 @@
     "Other devices (phones, home computers), other Windows accounts, and browsers not used by this Windows account.",
     "Apps and sites not in this version's list.",
     "What an AI agent did through Windows' own records (the file-system change journal and Prefetch). LUMINOL does not inspect these records; an administrator collection may be needed.",
-    "Exact lifetimes on this machine: lab observations came from one Windows 10 machine, with app versions recorded for some items."
+    "Exact lifetimes on this machine: lab observations came from one Windows 10 machine, with app versions recorded for some items.",
+    "Browser history can include visits synced from the same account on other devices. This check cannot tell which visits happened on this computer."
   ]
 }

@@ -1,7 +1,8 @@
 {
     "schema":  "luminol.check/1",
-    "luminol_version":  "0.1.1",
-    "catalog_version":  "2026-10-17",
+    "luminol_version":  "0.1.2",
+    "catalog_version":  "2026-12-08-0.1.2",
+    "scope_line":  "This check looks for 22 AI sites and 13 AI apps, listed at shadowaiforensics.com/coverage. AI sites and apps outside that list are not reported.",
     "generated_at":  "2026-10-13T12:00:00Z",
     "sample_data":  true,
     "run_settings":  {
@@ -222,6 +223,37 @@
                     },
     "evidence":  [
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "chrome",
+                                                    "name":  "Chrome",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+                                                                            "154"
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "This app does not state its version, so this check cannot say whether it was tested on it."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "chrome":  [
+                                                                "154"
+                                                            ],
+                                                 "edge":  [
+
+                                                          ],
+                                                 "brave":  [
+
+                                                           ],
+                                                 "vivaldi":  [
+
+                                                             ],
+                                                 "opera":  [
+
+                                                           ]
+                                             },
                          "id":  "claude-web-storage",
                          "tool":  "Claude (web)",
                          "service":  "claude",
@@ -253,6 +285,25 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "codex",
+                                                    "name":  "ChatGPT / Codex agent",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "No version of this app is in the tested list yet. This check reads the storage locations listed at shadowaiforensics.com/coverage; records this app keeps elsewhere are not reported."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "codex":  [
+
+                                                           ]
+                                             },
                          "id":  "codex-agent-logs",
                          "tool":  "ChatGPT / Codex agent",
                          "service":  "chatgpt",
@@ -287,6 +338,13 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+
+                                            ],
+                         "version_status":  null,
+                         "tested_versions":  {
+
+                                             },
                          "id":  "ai-notifications",
                          "tool":  "Windows",
                          "service":  "*",
@@ -295,6 +353,7 @@
                          "present":  true,
                          "result":  {
                                         "present":  true,
+                                        "partial":  false,
                                         "names":  [
                                                       "OpenAI.Codex"
                                                   ],
@@ -312,6 +371,25 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "codex",
+                                                    "name":  "ChatGPT / Codex agent",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "No version of this app is in the tested list yet. This check reads the storage locations listed at shadowaiforensics.com/coverage; records this app keeps elsewhere are not reported."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "codex":  [
+
+                                                           ]
+                                             },
                          "id":  "codex-agent-threads",
                          "tool":  "ChatGPT / Codex agent",
                          "service":  "chatgpt",
@@ -346,6 +424,25 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "codex",
+                                                    "name":  "ChatGPT / Codex agent",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "No version of this app is in the tested list yet. This check reads the storage locations listed at shadowaiforensics.com/coverage; records this app keeps elsewhere are not reported."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "codex":  [
+
+                                                           ]
+                                             },
                          "id":  "codex-agent-sessions",
                          "tool":  "ChatGPT / Codex agent",
                          "service":  "chatgpt",
@@ -380,6 +477,25 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "chatgpt-desktop",
+                                                    "name":  "ChatGPT desktop app",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+                                                                            "26.928"
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "This app does not state its version, so this check cannot say whether it was tested on it."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "chatgpt-desktop":  [
+                                                                         "26.928"
+                                                                     ]
+                                             },
                          "id":  "chatgpt-desktop-logs",
                          "tool":  "ChatGPT desktop app",
                          "service":  "chatgpt",
@@ -417,6 +533,25 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "claude-code",
+                                                    "name":  "Claude Code",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "No version of this app is in the tested list yet. This check reads the storage locations listed at shadowaiforensics.com/coverage; records this app keeps elsewhere are not reported."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "claude-code":  [
+
+                                                                 ]
+                                             },
                          "id":  "claude-code-transcripts",
                          "tool":  "Claude Code",
                          "service":  "claude",
@@ -452,22 +587,60 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "chrome",
+                                                    "name":  "Chrome",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "No version of this app is in the tested list yet. This check reads the storage locations listed at shadowaiforensics.com/coverage; records this app keeps elsewhere are not reported."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "chrome":  [
+
+                                                            ],
+                                                 "edge":  [
+
+                                                          ],
+                                                 "brave":  [
+
+                                                           ],
+                                                 "vivaldi":  [
+
+                                                             ],
+                                                 "opera":  [
+
+                                                           ],
+                                                 "firefox":  [
+
+                                                             ]
+                                             },
                          "id":  "browser-history",
                          "tool":  "Web browsers",
                          "service":  "*",
                          "evidence":  "AI sites in browser history",
-                         "why":  "Shows which listed AI site names appear in the browser history files it could read. A match does not prove what a person viewed or said.",
+                         "why":  "Shows listed AI sites in visited page URL records from browser history it could read. A match does not prove what a person viewed or said.",
                          "present":  true,
                          "result":  {
                                         "present":  true,
+                                        "records_present":  true,
                                         "partial":  false,
+                                        "device_local_activity":  null,
                                         "profiles":  [
                                                          {
                                                              "browser":  "Chrome",
                                                              "profile":  "Default",
                                                              "engine":  "chromium",
+                                                             "visit_origin":  "unknown",
                                                              "readable":  true,
                                                              "partial":  false,
+                                                             "reason":  null,
                                                              "services":  [
                                                                               "ChatGPT",
                                                                               "Claude",
@@ -480,7 +653,16 @@
                                                                              ],
                                                              "modified":  "2026-10-13T06:00:00Z"
                                                          }
-                                                     ]
+                                                     ],
+                                        "discovery_issues":  [
+
+                                                             ],
+                                        "profiles_expected":  1,
+                                        "profiles_read":  1,
+                                        "profiles_not_checked":  0,
+                                        "not_checked_reasons":  {
+
+                                                                }
                                     },
                          "source":  "GOOGLE-CHROME",
                          "also_sources":  [
@@ -494,6 +676,13 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+
+                                            ],
+                         "version_status":  null,
+                         "tested_versions":  {
+
+                                             },
                          "id":  "cloud-gemini",
                          "tool":  "Gemini (Google account)",
                          "service":  "gemini",
@@ -518,6 +707,13 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+
+                                            ],
+                         "version_status":  null,
+                         "tested_versions":  {
+
+                                             },
                          "id":  "cloud-claude",
                          "tool":  "Claude account (Anthropic servers)",
                          "service":  "claude",
@@ -545,6 +741,13 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+
+                                            ],
+                         "version_status":  null,
+                         "tested_versions":  {
+
+                                             },
                          "id":  "cloud-chatgpt",
                          "tool":  "ChatGPT account (OpenAI servers)",
                          "service":  "chatgpt",
@@ -573,6 +776,25 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "claude-desktop",
+                                                    "name":  "Claude desktop app",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "No version of this app is in the tested list yet. This check reads the storage locations listed at shadowaiforensics.com/coverage; records this app keeps elsewhere are not reported."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "claude-desktop":  [
+
+                                                                    ]
+                                             },
                          "id":  "claude-desktop-data",
                          "tool":  "Claude desktop app",
                          "service":  "claude",
@@ -613,6 +835,25 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "cursor",
+                                                    "name":  "Cursor",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "No version of this app is in the tested list yet. This check reads the storage locations listed at shadowaiforensics.com/coverage; records this app keeps elsewhere are not reported."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "cursor":  [
+
+                                                            ]
+                                             },
                          "id":  "cursor-chat-store",
                          "tool":  "Cursor",
                          "service":  null,
@@ -647,6 +888,31 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "cline",
+                                                    "name":  "Cline",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "No version of this app is in the tested list yet. This check reads the storage locations listed at shadowaiforensics.com/coverage; records this app keeps elsewhere are not reported."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "cline":  [
+
+                                                           ],
+                                                 "roo":  [
+
+                                                         ],
+                                                 "kilo":  [
+
+                                                          ]
+                                             },
                          "id":  "vscode-agent-tasks",
                          "tool":  "VS Code AI agents (Cline, Roo, Kilo)",
                          "service":  null,
@@ -681,6 +947,37 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "ollama",
+                                                    "name":  "Ollama",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "No version of this app is in the tested list yet. This check reads the storage locations listed at shadowaiforensics.com/coverage; records this app keeps elsewhere are not reported."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "ollama":  [
+
+                                                            ],
+                                                 "lmstudio":  [
+
+                                                              ],
+                                                 "gpt4all":  [
+
+                                                             ],
+                                                 "jan":  [
+
+                                                         ],
+                                                 "anythingllm":  [
+
+                                                                 ]
+                                             },
                          "id":  "local-ai-models",
                          "tool":  "Local AI (Ollama, LM Studio, GPT4All, Jan, AnythingLLM)",
                          "service":  null,
@@ -715,6 +1012,37 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "chrome",
+                                                    "name":  "Chrome",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+                                                                            "154"
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "This app does not state its version, so this check cannot say whether it was tested on it."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "chrome":  [
+                                                                "154"
+                                                            ],
+                                                 "edge":  [
+
+                                                          ],
+                                                 "brave":  [
+
+                                                           ],
+                                                 "vivaldi":  [
+
+                                                             ],
+                                                 "opera":  [
+
+                                                           ]
+                                             },
                          "id":  "chatgpt-web-storage",
                          "tool":  "ChatGPT (web)",
                          "service":  "chatgpt",
@@ -745,6 +1073,25 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+                                                {
+                                                    "app":  "chatgpt-desktop",
+                                                    "name":  "ChatGPT desktop app",
+                                                    "version":  null,
+                                                    "source":  null,
+                                                    "tested_versions":  [
+                                                                            "26.928"
+                                                                        ],
+                                                    "status":  "untested",
+                                                    "message":  "This app does not state its version, so this check cannot say whether it was tested on it."
+                                                }
+                                            ],
+                         "version_status":  "untested",
+                         "tested_versions":  {
+                                                 "chatgpt-desktop":  [
+                                                                         "26.928"
+                                                                     ]
+                                             },
                          "id":  "chatgpt-desktop-prompt-history",
                          "tool":  "ChatGPT desktop app",
                          "service":  "chatgpt",
@@ -779,6 +1126,13 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+
+                                            ],
+                         "version_status":  null,
+                         "tested_versions":  {
+
+                                             },
                          "id":  "ai-downloads",
                          "tool":  "Windows",
                          "service":  "*",
@@ -817,6 +1171,13 @@
                                    }
                      },
                      {
+                         "version_checks":  [
+
+                                            ],
+                         "version_status":  null,
+                         "tested_versions":  {
+
+                                             },
                          "id":  "recent-files",
                          "tool":  "Windows",
                          "service":  null,
@@ -858,7 +1219,12 @@
                           "Other devices (phones, home computers), other Windows accounts, and browsers not used by this Windows account.",
                           "Apps and sites not in this version\u0027s list.",
                           "What an AI agent did through Windows\u0027 own records (the file-system change journal and Prefetch). LUMINOL does not inspect these records; an administrator collection may be needed.",
-                          "Exact lifetimes on this machine: lab observations came from one Windows 10 machine, with app versions recorded for some items."
+                          "Exact lifetimes on this machine: lab observations came from one Windows 10 machine, with app versions recorded for some items.",
+                          "Browser history can include visits synced from the same account on other devices. This check cannot tell which visits happened on this computer.",
+                          "This check looks for 22 AI sites and 13 AI apps, listed at shadowaiforensics.com/coverage. AI sites and apps outside that list are not reported.",
+                          "LUMINOL 0.1.2 reads Chrome, Edge, Brave, Vivaldi and Opera from their standard profile folders, and every Firefox profile listed in Firefox\u0027s profiles.ini, including profiles stored outside the default folder; a Firefox profile on a drive that is not connected is reported as could not check, and one on a network share is not read. Browsers installed from the Microsoft Store, portable copies, and Chrome, Edge, Brave, Vivaldi or Opera set to use a custom profile folder are outside this version\u0027s scope.",
+                          "The ChatGPT desktop app has a built-in browser that keeps its own history; LUMINOL 0.1.2 does not check it, so browsing done inside the app is not covered by this version.",
+                          "LUMINOL 0.1.2 does not check the older ChatGPT desktop app, installed as the package OpenAI.ChatGPT-Desktop; on a computer that still has that version, the report can say the ChatGPT desktop app was not found while it is there."
                       ],
     "lab_note":  "SAMPLE DATA - generated from a synthetic Windows profile. Lab observations came from one Windows 10 machine in October 2026; each measured item names its tested app version and observation date where recorded. Results may differ on other machines. Vendor windows are subject to the vendor\u0027s stated exceptions.",
     "sources":  [
@@ -932,6 +1298,6 @@
     "problems":  [
 
                  ],
-    "privacy":  "This report was made on this computer. LUMINOL read file names, sizes and dates, and checked whether AI site names appear in a few files. It did not read conversation text. Windows on this computer records when files are last opened, so this check updated the last-access time of the files and folders it read. It changed nothing else about them. Running the check sent nothing over the internet. If you choose to timestamp this report later, a fingerprint of it is sent (see the .seal.json file).",
+    "privacy":  "This report was made on this computer. LUMINOL read file names, sizes and dates, read visited browser URL records to check listed hosts, and checked AI app names in notifications and source addresses on downloads. It did not read conversation text. Windows on this computer records when files are last opened, so this check updated the last-access time of the files and folders it read. It changed nothing else about them. Running the check sent nothing over the internet. If you choose to timestamp this report later, a fingerprint of it is sent (see the .seal.json file).",
     "timestamp_requested":  false
 }

@@ -1,86 +1,92 @@
-# LUMINOL by Shadow AI Forensics
+# LUMINOL
 
-Forensic suites show what AI evidence is on a computer. LUMINOL shows how long it will stay there.
+**Windows endpoint AI evidence and retention-window check.**  
+Forensic suites show what AI evidence is on a computer today. **LUMINOL** shows how long each record stays there before routine use, rolling logs, or vendor retention schedules age it out.
 
-LUMINOL is a free Windows check from [Shadow AI Forensics](https://shadowaiforensics.com). It checks 19 kinds of
-evidence, each covered by a positive and a negative synthetic test.
+Published under **Apache License 2.0** by [Shadow AI Forensics](https://shadowaiforensics.com). Runs offline on Windows PowerShell 5.1 without administrator rights or installation, and outputs both a human-readable HTML report and machine-readable JSON.
 
-## Limits
+---
 
-- Authorised use. Run LUMINOL only on a computer you own or have authority to examine. The report is personal data about the person who uses that computer; handle it as you would their email.
-- The report records what this computer shows on the day of the check. It is not legal advice, and no report guarantees that a court or regulator will accept it.
-- A missing result does not prove AI was not used. Cleared history, private windows and use on another account or device may leave no trace for this check.
-- It checks known locations in the current Windows account. Files whose full path is longer than 260 characters are
-  not read; the report marks that location as not fully checked. It cannot show what vendors hold in an account, what
-  is on another device, or what was deleted before the check.
-- LUMINOL 0.1.1 does not yet check two files the ChatGPT desktop app keeps under .codex: history.jsonl and sqlite\codex-dev.db. This is planned for 0.1.2.
-- It checks the Windows account it runs in; run it in the account of the person whose computer it is.
-- If you suspect a specific person, do not ask them to run it. Have IT run it, or contact us before anything on that computer is changed.
-- It reports whether a record exists and when its file last changed. It does not keep or report conversation text, and it cannot prove what a person said.
-- Its lifetime estimates combine dated lab observations, vendor pages and Windows behavior. Lab observations came
-  from one machine; each measured item names its app version where recorded. Other versions may differ. Vendor windows are subject to the vendor's
-  stated exceptions. The report identifies the source for each estimate and marks unmeasured items.
-- Windows security policy may block PowerShell scripts. Company security software may block an unsigned script
-  like this one. Ask your IT team.
-- Tested on one Windows build (Windows 11 Pro 26300) with Windows PowerShell 5.1. LUMINOL 0.1.1 is not code-signed, so Windows SmartScreen may show "Windows protected your PC". Verify the SHA-256 before you run it (see Check the download and the code).
-- Measured on one PC on 30 and 31 October 2026: a check took 10 to 34 seconds. The time grows with the number of cache files the AI apps keep.
-- If LUMINOL says a browser is open, it may only have seen the browser's name in the list of running programs. That does not prove its history is locked. Some browsers can be set to clear history or site data when they close, so closing a browser can delete evidence. Check that setting first, or let LUMINOL run with the browser open. The check runs either way.
-- This is a live check. LUMINOL does not change the contents, size, dates or attributes of any file it checks, except
-  that Windows may update the last-access time of files and folders it reads. Read the
-  [measured changes and limits](WHAT-IT-CHANGES.md) before treating the report as forensic evidence.
+## What LUMINOL Checks (v0.1.2)
 
-## Run it
+LUMINOL inspects **19 evidence classes** across **22 AI web services** and **13 desktop AI apps, coding agents, and local model runtimes** in the active Windows user account (full catalogue: [shadowaiforensics.com/coverage](https://shadowaiforensics.com/coverage) and [src/catalog.json](src/catalog.json)):
 
-Download LUMINOL only from github.com/adilshadowaiforensics/luminol. We publish no other copy. Check the SHA-256 before you run it.
+| Surface | Covered Tools and Stores | What LUMINOL Reports |
+| :--- | :--- | :--- |
+| **Desktop AI Apps & CLI / IDE Coding Agents** | **ChatGPT Desktop** (`OpenAI.Codex` `.codex-global-state.json`, app logs), **Codex Agent** (`sessions`, `archived_sessions`, `logs_*.sqlite`, `state_*.sqlite`, `thread_history_*.sqlite` + `-wal`/`-shm`), **Claude Desktop**, **Claude Code** (`~/.claude/projects` transcripts & retention setting), **Cursor** (`state.vscdb`), **VS Code Agents** (`Cline`, `Roo`, `Kilo`) | Record presence, file counts, last-modified timestamps, detected app versions, and sourced local retention clocks (no prompt or transcript text read) |
+| **Local LLM Runtimes** | **Ollama**, **LM Studio**, **GPT4All**, **Jan**, **AnythingLLM** | Local model/storage presence, last-modified dates, and preservation guidance |
+| **Multi-Browser AI Visits & Origin Storage** | **Chrome** (Stable/Beta/Dev/Canary), **Edge** (Stable/Beta/Dev/Canary), **Brave**, **Vivaldi**, **Opera**, **Firefox** (`profiles.ini`) across **22 AI domains** (`chatgpt.com`, `claude.ai`, `gemini.google.com`, `copilot.microsoft.com`, `perplexity.ai`, `chat.deepseek.com`, `grok.com`, `chat.mistral.ai`, `aistudio.google.com`, `notebooklm.google.com`, `poe.com`, `v0.app`, `bolt.new`, `lovable.dev`, `replit.com`, and 7 more) + `chatgpt.com` / `claude.ai` Chromium IndexedDB storage folders | Visited-URL host matches read from hash-checked temporary copies of `History` / `places.sqlite` and uncommitted `-wal` frames, with surrounding URL paths and page titles discarded |
+| **Windows OS & File-Origin Traces** | **Windows Notification DB** (`wpndatabase.db` + `-wal`), **Mark of the Web** (`Zone.Identifier` on `Downloads`, `Desktop`, `Documents`), **Recent file shortcuts** (`Recent\*.lnk`) | AI notification matches (~2.4 to 3.9 day measured window), AI-origin download marks, and preservation timing |
+| **Cloud Account Retention Clocks** | **ChatGPT (OpenAI)**, **Claude (Anthropic)**, **Gemini (Google)** | Dated vendor-policy retention windows and immediate account-export steps when corresponding local activity is present |
 
-1. Download `LUMINOL-Check-<version>.zip` and `LUMINOL-Check-<version>.zip.sha256` from Releases. Verify the SHA-256 (see Check the download and the code).
-2. Unblock the verified zip: right-click it, choose **Properties**, tick **Unblock**, click **OK**. Windows marks every file extracted from a downloaded zip as coming from the internet, and Smart App Control blocks a .cmd file that carries that mark. Unblocking the zip you verified clears the mark from every file inside it. If there is no Unblock box, the zip is already unblocked. If you skipped that step, Windows may show "The publisher could not be verified". This is expected: LUMINOL 0.1.1 is not code-signed. Check the zip's SHA-256 first, then click Run.
-3. Right-click the zip and choose **Extract All**.
-4. Double-click **LUMINOL.cmd**, then choose **Check this computer**. If the window cannot load, use
-   **Run LUMINOL Check.cmd** in the extracted folder.
-5. Read the results in the window or open the HTML report. LUMINOL saves HTML and JSON in Documents\LUMINOL, with
-   a reported fallback to Desktop\LUMINOL or the user's temporary folder if Documents is unavailable.
+Every report includes:
+- **Sourced Evidence Clocks** distinguishing dated lab measurements, published vendor documentation, Windows design specifications, and unmeasured stores ([shadowaiforensics.com/evidence-clock](https://shadowaiforensics.com/evidence-clock));
+- **Explicit `could not check` / `partial` reporting** whenever a profile, locked file, damaged `-wal`, or permission wall prevents a complete read;
+- **Draft Preservation Notice** ready for internal IT, security, or legal counsel to adapt.
 
-LUMINOL saves its report in Documents\LUMINOL (Desktop\LUMINOL if Documents cannot be written). If Windows backs that folder up to OneDrive, the report (which lists file, folder and account names) is copied to the cloud too. Move it out of the synced folder before sharing it.
+---
 
-LUMINOL runs without administrator rights and installs nothing. It checks only the Windows account it runs in.
+## Quickstart
 
-LUMINOL makes no network connection unless you choose the optional seal. It has no updates, telemetry or crash reports.
+Official releases are published exclusively at `github.com/adilshadowaiforensics/luminol`. Verify the release `SHA-256` before running.
 
-The check works offline. The optional seal sends one 32-byte fingerprint to public OpenTimestamps servers. It saves
-.seal.json and pending .ots files next to the report; a pending proof needs later upgrade and verification before
-it supports a Bitcoin timestamp claim. A calendar also receives ordinary connection metadata such as an IP address.
+1. Download `LUMINOL-Check-<version>.zip` and `LUMINOL-Check-<version>.zip.sha256` from **Releases**, and verify the archive hash (see [Verify the Release and Source](#verify-the-release-and-source)).
+2. **Unblock the verified ZIP:** right-click the `.zip`, select **Properties**, tick **Unblock**, and click **OK** (if no Unblock checkbox is shown, the archive is already unblocked). Windows marks files extracted from internet ZIPs with a Zone mark that causes Smart App Control to block `.cmd` launchers; unblocking the verified ZIP removes that mark cleanly. Because LUMINOL 0.1.2 is not code-signed yet, Windows SmartScreen may display *"Windows protected your PC"* or *"The publisher could not be verified"*; click **Run** after confirming the `SHA-256` hash.
+3. Right-click the ZIP and choose **Extract All**.
+4. Close open web browsers if safe to do so: **check beforehand whether any browser is configured to clear history or site data on exit** (if so, leave that browser open so closing it does not erase records; LUMINOL notes open browsers and runs either way).
+5. Double-click **`LUMINOL.cmd`** and select **Check this computer** (or run **`Run LUMINOL Check.cmd`** for console mode).
+6. Review the findings in the LUMINOL window or open the generated report saved in `Documents\LUMINOL` (with an automatic, reported fallback to `Desktop\LUMINOL` or `%TEMP%` if `Documents` cannot be written).
 
-The check reads file names, sizes and dates; it checks for AI site names in browser history and the Windows
-notification database; and it reads the site recorded in downloaded files' Mark of the Web. It reports the site
-matches, not the surrounding text. For example, our 2 October 2026 lab observation used the ChatGPT desktop app
-Store package OpenAI.Codex 26.928 and .codex\.codex-global-state.json. LUMINOL reports whether that typed-prompt record exists and when its file last changed, not what it says.
+> **OneDrive Note:** If Windows backs up `Documents` or `Desktop` to OneDrive, move the generated report folder out of the synced directory before sharing it, as reports list local folder names and `%USERPROFILE%`-masked evidence paths.
 
-The report includes sourced clocks, checks that were partial or unreadable, suggested next steps, and a preservation
-notice that is a draft for your counsel to adapt.
+---
 
-## Why LUMINOL.cmd hides a console and passes -ExecutionPolicy Bypass
+## Architecture and Privacy Design
 
-LUMINOL's window is a PowerShell app. LUMINOL.cmd hides the console behind that window; nothing else is hidden. -ExecutionPolicy Bypass applies to that single PowerShell process and changes no setting on the computer. Group Policy outranks it: where an organisation has set a script policy, LUMINOL names the policy and stops. In Constrained Language Mode it also stops and says so. Under Unrestricted, the console stays visible so Windows can ask before it runs a downloaded script. The launcher is 57 lines. Read src/LUMINOL.cmd before you run it.
+- **Offline, Zero-Install Execution:** Runs under inbox Windows PowerShell 5.1 without administrator privileges, background agents, auto-updaters, telemetry, or crash uploads.
+- **Metadata & Host Matching Without Content Capture:** LUMINOL checks file presence, sizes, timestamps, app versions, visited AI domain names, notification database matches, and `Zone.Identifier` host marks. For example, our 2 October 2026 lab observation examined the ChatGPT desktop Store package `OpenAI.Codex` `26.928` and `.codex\.codex-global-state.json`; LUMINOL reports whether that typed-prompt record exists and when its file last changed, never what was typed or answered. Account paths in console and report error messages are masked (`%USERPROFILE%` / `%USERNAME%`).
+- **Hash-Checked Temporary SQLite + WAL Reader:** Browser databases and their `-wal` / `-journal` companions are copied to a private temporary folder, verified, queried via Windows' inbox `winsqlite3.dll`, and deleted upon completion.
+- **Optional OpenTimestamps Proof:** A standard check opens zero network connections. Selecting the optional **Seal** sends one randomized 32-byte fingerprint derived from the report to public OpenTimestamps calendars and saves `.seal.json` and pending `.ots` files beside the report (a pending `.ots` proof requires later calendar upgrade and verification before supporting a Bitcoin-anchored timestamp claim, and exposes ordinary HTTP connection metadata such as IP address to the calendar server).
+- **Transparent 57-Line Launcher (`src/LUMINOL.cmd`):** `LUMINOL.cmd` hides the background console behind the WPF window and passes `-ExecutionPolicy Bypass` to that single PowerShell process without altering machine settings. Organization Group Policy outranks it (LUMINOL names the active policy and stops), Constrained Language Mode stops cleanly, and `Unrestricted` leaves the console visible for Windows' confirmation prompt.
+- **Measured Observer Footprint:** LUMINOL does not modify the contents, sizes, creation/modification timestamps, or attributes of checked evidence files; Windows may update file/folder last-access timestamps when read. Full before/after synthetic probe and USN-journal measurements are published in [WHAT-IT-CHANGES.md](WHAT-IT-CHANGES.md).
 
-## Check the download and the code
+---
 
-Compare the ZIP SHA-256 with its .sha256 sidecar, then compare files inside with SHA256SUMS.txt. The check is in
-[Luminol-Check.ps1](src/Luminol-Check.ps1), the catalogue in [catalog.json](src/catalog.json), and the disclosure in
-[What LUMINOL changes](WHAT-IT-CHANGES.md). The repository contains synthetic tests for the 19 evidence kinds.
+## Verify the Release and Source
 
-Copyright 2026 Adil Ali, trading as Shadow AI Forensics. Apache License 2.0. Report a privacy or security issue using [SECURITY.md](SECURITY.md).
+Compare the downloaded ZIP against its `.sha256` sidecar, then verify extracted files against `SHA256SUMS.txt`:
 
-Running this for an organisation? We offer a free 15-minute deadline call: email contact@shadowaiforensics.com with
-the subject "Deadline call". Ran it at work? Forward the report to your IT, legal or compliance team: it dates, for each kind of evidence in the Windows account it checked, when that evidence starts to disappear, and marks every kind whose lifetime is not yet measured.
+```powershell
+Get-FileHash .\LUMINOL-Check-0.1.2.zip -Algorithm SHA256
+```
 
-LUMINOL is independent. It is not affiliated with or endorsed by OpenAI, Anthropic, Google, Cursor or any other vendor it names. Product names belong to their owners.
+- **Core check engine:** [src/Luminol-Check.ps1](src/Luminol-Check.ps1)
+- **Evidence catalogue & retention clocks:** [src/catalog.json](src/catalog.json)
+- **Report field dictionary:** [docs/FIELD-MEANINGS.json](docs/FIELD-MEANINGS.json)
+- **Observer-effect disclosure & probe:** [WHAT-IT-CHANGES.md](WHAT-IT-CHANGES.md) and [tools/measure_changes.py](tools/measure_changes.py)
+- **Synthetic test suite:** Positive and negative synthetic tests covering all 19 evidence classes under `tests/`.
 
-### How it is built
+---
 
-LUMINOL is developed with the help of AI coding assistants (Anthropic's Claude and OpenAI's Codex).
+## Scope and Known Limits (v0.1.2)
 
-- **Decisions:** what LUMINOL checks, the limits it states and the wording of every result are decided by Adil Ali, based on our own lab tests on test machines and on vendors' published documentation.
-- **Verification:** nothing ships on an assistant's word. Every release passes the full test suite, builds twice to a byte-identical zip, passes a tamper test and is reviewed by a separate AI session that did not write the code. Each release's SHA-256 is published.
-- **Your data:** LUMINOL sends nothing to any AI service. It runs offline, apart from the optional seal.
-- **Responsibility:** Adil Ali is responsible for every release.
+- **Authorised use and evidentiary status:** Run LUMINOL solely on a computer you own or have authority to examine; handle the output as confidential user data. The report records what the checked Windows account shows on the day of the run. It is not legal advice, and no report guarantees acceptance by a court or regulator.
+- **Absence of a hit is not proof of non-use:** A missing result does not prove AI was not used. Cleared history, private windows and use on another account or device may leave no trace for this check. If you suspect a specific person on an organizational endpoint, do not ask them to self-check; have IT run collection or contact us before altering the machine.
+- **Current-account & path scope:** LUMINOL checks known locations in the Windows account it runs in; run it in the account of the person whose computer it is. Files with full paths longer than 260 characters are searched. A location that cannot be opened is reported as could not check, with its reason, never as not found. It cannot show what vendors hold in an account, what is on another device, or what was deleted before the check.
+- **Browser profile scope:** LUMINOL 0.1.2 reads Chrome, Edge, Brave, Vivaldi and Opera from their standard profile folders, and every Firefox profile listed in Firefox's profiles.ini, including profiles stored outside the default folder; a Firefox profile on a drive that is not connected is reported as could not check, and one on a network share is not read. Browsers installed from the Microsoft Store, portable copies, and Chrome, Edge, Brave, Vivaldi or Opera set to use a custom profile folder are outside this version's scope.
+- **ChatGPT desktop app scope (v0.1.2):**
+  - The ChatGPT desktop app has a built-in browser that keeps its own history; LUMINOL 0.1.2 does not check it, so browsing done inside the app is not covered by this version.
+  - LUMINOL 0.1.2 does not check the older ChatGPT desktop app, installed as the package OpenAI.ChatGPT-Desktop; on a computer that still has that version, the report can say the ChatGPT desktop app was not found while it is there.
+  - Under `.codex`, LUMINOL 0.1.2 reads `.codex-global-state.json` (and `.bak`), session files in `sessions` and `archived_sessions`, and `logs_*.sqlite`, `state_*.sqlite`, and `thread_history_*.sqlite` databases with their `-wal` and `-shm` files; `history.jsonl` and `sqlite\codex-dev.db` are not read in this version.
+- **Retention-clock basis & environment:** Lifetime estimates combine dated single-machine lab observations (app versions named where recorded; other versions and machines may differ), published vendor documentation (subject to vendor-stated exceptions), and Windows specifications; unmeasured items are explicitly marked. Tested on Windows 11 Pro (build 26300) with Windows PowerShell 5.1; measured runtime on 30–31 October 2026 was under one minute per account (scaling with AI app cache count). Endpoint script policies or security controls may block unsigned PowerShell scripts.
+- **Live check vs. forensic acquisition:** This is a live user-mode check. LUMINOL does not change the contents, size, dates or attributes of any file it checks, except that Windows may update the last-access time of files and folders it reads. Read the [measured changes and limits](WHAT-IT-CHANGES.md) before treating the report as forensic evidence.
+
+---
+
+## Enterprise & Multi-Endpoint Assessments
+
+For multi-endpoint organizational baselines, pre-wipe employee offboarding checks, or isolated offline forensic examinations (including cleared-history and deleted-record analysis beyond live user-mode checks), visit [shadowaiforensics.com](https://shadowaiforensics.com) or contact **contact@shadowaiforensics.com**.
+
+Security and privacy vulnerability reporting: [SECURITY.md](SECURITY.md).  
+Copyright 2026 Adil Ali, trading as Shadow AI Forensics. Licensed under the Apache License, Version 2.0.  
+LUMINOL is independent and is not affiliated with or endorsed by OpenAI, Anthropic, Google, Microsoft, Cursor, or any vendor named in its catalogue. Product names belong to their respective owners.

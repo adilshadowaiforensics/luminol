@@ -1,0 +1,79 @@
+# PowerShell analysis with Microsoft's PSScriptAnalyzer, in Windows PowerShell 5.1 (the version LUMINOL runs on).
+# Blocking: the security rules in tools/PSScriptAnalyzerSettings.psd1, on every .ps1 file in the repository.
+# Not blocking: the default rule set (style and practice), listed in the log and the job summary.
+# The analyser package is pinned by version and SHA-256 and must carry a valid Microsoft signature.
+# Before the real check, every security rule must report tests/pssa-must-fail.ps1, so a misspelled or broken rule
+# cannot leave this check green while it checks nothing.
+name: PowerShell analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyse:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get PSScriptAnalyzer 1.25.0 (pinned by SHA-256, Microsoft-signed)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $want = '14e634c828eb98efb9f40b2918ba90f139ed5eccdf663a2a747736d996995d60'
+          $pkg = Join-Path $env:RUNNER_TEMP 'pssa.zip'
+          Invoke-WebRequest -UseBasicParsing -Uri 'https://www.powershellgallery.com/api/v2/package/PSScriptAnalyzer/1.25.0' -OutFile $pkg
+          $got = (Get-FileHash -LiteralPath $pkg -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($got -ne $want) { throw "PSScriptAnalyzer package SHA-256 is $got, expected $want" }
+          $dir = Join-Path $env:RUNNER_TEMP 'pssa'
+          Expand-Archive -LiteralPath $pkg -DestinationPath $dir
+          $sig = Get-AuthenticodeSignature -LiteralPath (Join-Path $dir 'Microsoft.Windows.PowerShell.ScriptAnalyzer.dll')
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw "Unexpected signature: $($sig.Status) $($sig.SignerCertificate.Subject)" }
+          "PSSA_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Prove every security rule works (planted file)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module (Join-Path $env:PSSA_DIR 'PSScriptAnalyzer.psd1')
+          $settings = 'tools/PSScriptAnalyzerSettings.psd1'
+          $rules = @((Import-PowerShellDataFile -LiteralPath $settings).IncludeRules)
+          $known = @(Get-ScriptAnalyzerRule | ForEach-Object { $_.RuleName })
+          $unknown = @($rules | Where-Object { $known -notcontains $_ })
+          if ($unknown.Count) { throw "Unknown rule names in ${settings}: $($unknown -join ', ')" }
+          $fired = @(Invoke-ScriptAnalyzer -Path 'tests/pssa-must-fail.ps1' -Settings $settings | ForEach-Object { $_.RuleName } | Sort-Object -Unique)
+          $silent = @($rules | Where-Object { $fired -notcontains $_ })
+          if ($silent.Count) { throw "These security rules did not report the planted file: $($silent -join ', ')" }
+          "All $($rules.Count) security rules report the planted file."
+
+      - name: Security rules (blocking)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module (Join-Path $env:PSSA_DIR 'PSScriptAnalyzer.psd1')
+          $files = @(Get-ChildItem -Recurse -File -Filter *.ps1 | Where-Object { $_.Name -ne 'pssa-must-fail.ps1' })
+          $found = @()
+          foreach ($f in $files) { $found += @(Invoke-ScriptAnalyzer -Path $f.FullName -Settings 'tools/PSScriptAnalyzerSettings.psd1') }
+          "Checked $($files.Count) PowerShell file(s) with the security rules: $($found.Count) finding(s)."
+          $found | ForEach-Object { "::error file=$($_.ScriptPath),line=$($_.Line)::$($_.RuleName): $($_.Message)" }
+          if ($found.Count) { exit 1 }
+
+      - name: Default rules (listed, not blocking)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module (Join-Path $env:PSSA_DIR 'PSScriptAnalyzer.psd1')
+          $files = @(Get-ChildItem -Recurse -File -Filter *.ps1 | Where-Object { $_.Name -ne 'pssa-must-fail.ps1' })
+          $all = @()
+          foreach ($f in $files) { $all += @(Invoke-ScriptAnalyzer -Path $f.FullName) }
+          $lines = @("### PSScriptAnalyzer default rules (not blocking): $($all.Count) finding(s)", '', '| Count | Rule |', '|---:|---|')
+          $lines += @($all | Group-Object RuleName | Sort-Object Count -Descending | ForEach-Object { "| $($_.Count) | $($_.Name) |" })
+          $lines | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          $all | Sort-Object ScriptName, Line | ForEach-Object { "$($_.ScriptName):$($_.Line) $($_.RuleName) $($_.Message)" }

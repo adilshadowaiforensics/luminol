@@ -68,7 +68,11 @@ settings, file systems and endpoint controls can change the result.
   calendars. The request also exposes ordinary network metadata, such as the connection's IP address, to the
   calendar service. Without Timestamp, the check makes no calendar request.
 - Windows and PowerShell can create process, execution or other system records. The probe does not inventory those
-  records. The current v0.1.1 check does not compile an embedded C# helper with `Add-Type`.
+  records. The measured v0.1.1 check did not compile an embedded C# helper with `Add-Type`.
+- The 0.1.2 URL reader compiles a small C# interop helper and writes private temporary copies of browser databases
+  and their WAL/journal companions, then deletes the copies. It uses the inbox Windows SQLite DLL. The older
+  observer-effect measurements do not measure this new workload.
+- When it starts, LUMINOL deletes any LuminolHistory temporary folder left by an earlier run that was stopped before it finished; it never touches a folder that a running check is using.
 
 ## Repeat the probe
 

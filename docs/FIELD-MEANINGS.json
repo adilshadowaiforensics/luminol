@@ -1,0 +1,935 @@
+{
+  "schema": "luminol.field-meanings/1",
+  "report_schema": "luminol.check/1",
+  "description": "Public registry of every JSON field emitted by LUMINOL Check (schema luminol.check/1).",
+  "fields": [
+    {
+      "path": "schema",
+      "type": "string",
+      "meaning": "Identifier and version of the LUMINOL report JSON format.",
+      "allowed_values": [
+        "luminol.check/1"
+      ]
+    },
+    {
+      "path": "luminol_version",
+      "type": "string",
+      "meaning": "Version string of the LUMINOL collector that generated this report."
+    },
+    {
+      "path": "catalog_version",
+      "type": "string",
+      "meaning": "Version string of the catalog.json definitions used during this run."
+    },
+    {
+      "path": "scope_line",
+      "type": "string",
+      "meaning": "Plain-language summary of how many listed AI sites and apps this check covers."
+    },
+    {
+      "path": "generated_at",
+      "type": "string",
+      "meaning": "UTC timestamp in ISO-8601 format recording when the check ran."
+    },
+    {
+      "path": "generated_local",
+      "type": "string",
+      "meaning": "English Gregorian local date and time string when the check ran."
+    },
+    {
+      "path": "sample_data",
+      "type": "boolean",
+      "meaning": "True when the report was produced with the synthetic sample-data switch."
+    },
+    {
+      "path": "duration_seconds",
+      "type": [
+        "integer",
+        "number"
+      ],
+      "meaning": "Elapsed wall-clock runtime of the check in seconds, or 0 for sample runs."
+    },
+    {
+      "path": "run_settings",
+      "type": "object",
+      "meaning": "Metadata describing whether non-default CLI parameters were supplied."
+    },
+    {
+      "path": "run_settings.non_default",
+      "type": "boolean",
+      "meaning": "True when any non-default profile or test override parameter was used."
+    },
+    {
+      "path": "run_settings.parameters",
+      "type": "array",
+      "meaning": "List of non-default parameter names passed to the collector."
+    },
+    {
+      "path": "run_settings.parameters[]",
+      "type": "string",
+      "meaning": "Name of one non-default parameter passed to the collector."
+    },
+    {
+      "path": "computer",
+      "type": "object",
+      "meaning": "Basic operating system and PowerShell runtime metadata for the checked host."
+    },
+    {
+      "path": "computer.os",
+      "type": "object",
+      "meaning": "Windows operating system name, version and build details."
+    },
+    {
+      "path": "computer.os.name",
+      "type": "string",
+      "meaning": "Windows edition caption reported by the operating system."
+    },
+    {
+      "path": "computer.os.version",
+      "type": "string",
+      "meaning": "Numeric Windows operating system version string."
+    },
+    {
+      "path": "computer.os.build",
+      "type": "string",
+      "meaning": "Windows build number string reported by the operating system."
+    },
+    {
+      "path": "computer.powershell",
+      "type": "string",
+      "meaning": "Windows PowerShell runtime version string used to execute the check."
+    },
+    {
+      "path": "computer.profile",
+      "type": "string",
+      "meaning": "Masked placeholder representing the checked Windows user profile root.",
+      "allowed_values": [
+        "%USERPROFILE%"
+      ]
+    },
+    {
+      "path": "last_access_updates",
+      "type": "object",
+      "meaning": "NTFS last-access-time update setting read from the Windows registry."
+    },
+    {
+      "path": "last_access_updates.raw",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "meaning": "Raw NtfsDisableLastAccessUpdate registry value, or null when unreadable."
+    },
+    {
+      "path": "last_access_updates.enabled",
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "meaning": "True when NTFS updates file last-access times, false when disabled, or null when unknown."
+    },
+    {
+      "path": "last_access_updates.system_managed",
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "meaning": "True when Windows manages the NTFS last-access flag automatically, or null when unknown."
+    },
+    {
+      "path": "last_access_message",
+      "type": "string",
+      "meaning": "Plain-language explanation of whether reading files updated NTFS last-access timestamps."
+    },
+    {
+      "path": "absence_note",
+      "type": "string",
+      "meaning": "Standard caveat explaining that not-found results do not prove absence of AI use."
+    },
+    {
+      "path": "browsers_open",
+      "type": "array",
+      "meaning": "List of browser names whose processes were running during the check."
+    },
+    {
+      "path": "browsers_open[]",
+      "type": "string",
+      "meaning": "Display name of one browser detected as running during the check."
+    },
+    {
+      "path": "summary",
+      "type": "object",
+      "meaning": "Aggregate counts of found, absent, unchecked and partial evidence items."
+    },
+    {
+      "path": "summary.evidence_found",
+      "type": "integer",
+      "meaning": "Number of catalog evidence items whose present field is true."
+    },
+    {
+      "path": "summary.urgent",
+      "type": "integer",
+      "meaning": "Number of found evidence items whose retention clock status is urgent."
+    },
+    {
+      "path": "summary.not_found",
+      "type": "integer",
+      "meaning": "Number of catalog evidence items whose present field is false."
+    },
+    {
+      "path": "summary.could_not_check",
+      "type": "integer",
+      "meaning": "Number of catalog evidence items whose present field is null (unknown)."
+    },
+    {
+      "path": "summary.partial_checks",
+      "type": "integer",
+      "meaning": "Count of distinct partial-check warnings recorded during this run."
+    },
+    {
+      "path": "summary.services_seen",
+      "type": "array",
+      "meaning": "List of catalog AI services observed across any checked local artifact."
+    },
+    {
+      "path": "summary.services_seen[].id",
+      "type": "string",
+      "meaning": "Stable catalog identifier of a matched AI service."
+    },
+    {
+      "path": "summary.services_seen[].name",
+      "type": "string",
+      "meaning": "Human-readable display name of a matched AI service."
+    },
+    {
+      "path": "summary.services_seen[].seen_in",
+      "type": "array",
+      "meaning": "List of evidence source labels where this AI service was observed."
+    },
+    {
+      "path": "summary.services_seen[].seen_in[]",
+      "type": "string",
+      "meaning": "Label of one evidence source where the AI service was observed."
+    },
+    {
+      "path": "actions",
+      "type": "array",
+      "meaning": "Ordered list of preservation actions derived from found evidence items."
+    },
+    {
+      "path": "actions[].status",
+      "type": "string",
+      "meaning": "Priority or category of a recommended preservation action.",
+      "allowed_values": [
+        "urgent",
+        "rolling",
+        "cloud",
+        "hold"
+      ]
+    },
+    {
+      "path": "actions[].tool",
+      "type": "string",
+      "meaning": "Tool or account name associated with this preservation action."
+    },
+    {
+      "path": "actions[].text",
+      "type": "string",
+      "meaning": "Plain-language preservation instruction for the reader."
+    },
+    {
+      "path": "actions[].deadline",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "ISO-8601 UTC reference deadline for urgent or rolling items, or null when not applicable."
+    },
+    {
+      "path": "hold_notice",
+      "type": "object",
+      "meaning": "Structured draft preservation notice built from found evidence items, for the reader's counsel to review; not legal advice."
+    },
+    {
+      "path": "hold_notice.items",
+      "type": "array",
+      "meaning": "Per-tool preservation clauses included in the draft notice."
+    },
+    {
+      "path": "hold_notice.items[].tool",
+      "type": "string",
+      "meaning": "Tool or account name covered by one preservation clause."
+    },
+    {
+      "path": "hold_notice.items[].instruction",
+      "type": "string",
+      "meaning": "Preservation instruction text for that tool or account."
+    },
+    {
+      "path": "hold_notice.clock_lines",
+      "type": "array",
+      "meaning": "Cited lifetime statements included in the draft preservation notice."
+    },
+    {
+      "path": "hold_notice.clock_lines[]",
+      "type": "string",
+      "meaning": "One lifetime summary sentence citing a lab measurement, vendor policy or system design."
+    },
+    {
+      "path": "hold_notice.text",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "Full multi-line draft preservation notice for the reader's counsel to review, or null when no hold items were found."
+    },
+    {
+      "path": "evidence",
+      "type": "array",
+      "meaning": "Ordered list of all catalog evidence checks (found, unknown and absent)."
+    },
+    {
+      "path": "evidence[].id",
+      "type": "string",
+      "meaning": "Stable catalog identifier for this evidence item."
+    },
+    {
+      "path": "evidence[].tool",
+      "type": "string",
+      "meaning": "Name of the app, browser group or platform that produces this artifact."
+    },
+    {
+      "path": "evidence[].service",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "Associated AI service id, '*' for multi-service artifacts, or null for local/generic tools."
+    },
+    {
+      "path": "evidence[].evidence",
+      "type": "string",
+      "meaning": "Short human-readable description of the artifact checked."
+    },
+    {
+      "path": "evidence[].why",
+      "type": "string",
+      "meaning": "Explanation of what this artifact can and cannot show."
+    },
+    {
+      "path": "evidence[].present",
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "meaning": "True if evidence was found, false if checked completely and absent, or null if unknown."
+    },
+    {
+      "path": "evidence[].source",
+      "type": "string",
+      "meaning": "Primary source identifier linking this item's lifetime claim to the sources array."
+    },
+    {
+      "path": "evidence[].also_sources",
+      "type": "array",
+      "meaning": "Additional source identifiers supporting this evidence item."
+    },
+    {
+      "path": "evidence[].also_sources[]",
+      "type": "string",
+      "meaning": "One additional source identifier present in the sources array."
+    },
+    {
+      "path": "evidence[].action",
+      "type": "string",
+      "meaning": "Recommended preservation action for this evidence item."
+    },
+    {
+      "path": "evidence[].version_status",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "Summary app-version test status for this item, or null when no app versions were detected.",
+      "allowed_values": [
+        "tested",
+        "untested",
+        null
+      ]
+    },
+    {
+      "path": "evidence[].tested_versions",
+      "type": "object",
+      "meaning": "Map from app identifier to list of versions tested in the lab for this item."
+    },
+    {
+      "path": "evidence[].tested_versions.*",
+      "type": "array",
+      "meaning": "List of lab-tested version strings for one app under this evidence item."
+    },
+    {
+      "path": "evidence[].tested_versions.*[]",
+      "type": "string",
+      "meaning": "One lab-tested app version string."
+    },
+    {
+      "path": "evidence[].version_checks",
+      "type": "array",
+      "meaning": "Per-installation app version records discovered for this evidence item."
+    },
+    {
+      "path": "evidence[].version_checks[].app",
+      "type": "string",
+      "meaning": "Catalog app identifier for the checked installation."
+    },
+    {
+      "path": "evidence[].version_checks[].name",
+      "type": "string",
+      "meaning": "Display name of the checked app."
+    },
+    {
+      "path": "evidence[].version_checks[].version",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "Version string read from app-owned metadata, or null when unavailable."
+    },
+    {
+      "path": "evidence[].version_checks[].source",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "Masked path of the metadata file that reported the app version, or null when unavailable."
+    },
+    {
+      "path": "evidence[].version_checks[].tested_versions",
+      "type": "array",
+      "meaning": "List of versions tested in the lab for this app and evidence item."
+    },
+    {
+      "path": "evidence[].version_checks[].tested_versions[]",
+      "type": "string",
+      "meaning": "One lab-tested version string for this app."
+    },
+    {
+      "path": "evidence[].version_checks[].status",
+      "type": "string",
+      "meaning": "Whether the detected app version matches the tested version list.",
+      "allowed_values": [
+        "tested",
+        "untested"
+      ]
+    },
+    {
+      "path": "evidence[].version_checks[].message",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "Plain-language caveat when the app version is untested or unknown, or null when tested."
+    },
+    {
+      "path": "evidence[].clock",
+      "type": [
+        "object",
+        "null"
+      ],
+      "meaning": "Retention or expiration clock assessment when present is true, or null otherwise."
+    },
+    {
+      "path": "evidence[].clock.status",
+      "type": "string",
+      "meaning": "Urgency classification of the evidence item's retention clock.",
+      "allowed_values": [
+        "urgent",
+        "rolling",
+        "cloud",
+        "unknown",
+        "unreliable",
+        "stable",
+        "likely_gone"
+      ]
+    },
+    {
+      "path": "evidence[].clock.headline",
+      "type": "string",
+      "meaning": "Short plain-language summary of the item's retention window or state."
+    },
+    {
+      "path": "evidence[].clock.detail",
+      "type": "string",
+      "meaning": "Detailed basis and caveats for the clock headline."
+    },
+    {
+      "path": "evidence[].clock.deadline",
+      "type": "string",
+      "meaning": "ISO-8601 UTC reference date when the oldest or newest observed item crosses its window.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].clock.overdue",
+      "type": "integer",
+      "meaning": "Count of observed files already older than the configured rolling retention limit.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result",
+      "type": "object",
+      "meaning": "Detector-specific result payload for this evidence item."
+    },
+    {
+      "path": "evidence[].result.present",
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "meaning": "Detector verdict: true if matched, false if completely checked and absent, or null if unknown."
+    },
+    {
+      "path": "evidence[].result.records_present",
+      "type": "boolean",
+      "meaning": "True if records were found; false when checked records were absent even if present is null due to untested app version or partial coverage.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.partial",
+      "type": "boolean",
+      "meaning": "True when any part of this detector's scope could not be fully checked.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.note",
+      "type": "string",
+      "meaning": "Plain-language note explaining an absence, partial read, link refusal or error.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.summary",
+      "type": "object",
+      "meaning": "Aggregate file count, total bytes and UTC modification range for file-based detectors.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.summary.files",
+      "type": "integer",
+      "meaning": "Count of matching files summarized for this evidence item.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.summary.bytes",
+      "type": "integer",
+      "meaning": "Total size in bytes of the matching files.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.summary.newest",
+      "type": "string",
+      "meaning": "ISO-8601 UTC timestamp of the most recently modified matching file.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.summary.oldest",
+      "type": "string",
+      "meaning": "ISO-8601 UTC timestamp of the oldest modified matching file.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.locations",
+      "type": "array",
+      "meaning": "Catalog path patterns or browser profile labels where matches were found.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.locations[]",
+      "type": "string",
+      "meaning": "One matched catalog path pattern or browser profile label.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.found_locations",
+      "type": "array",
+      "meaning": "Sorted masked base directories where matching files were found.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.found_locations[]",
+      "type": "string",
+      "meaning": "One masked base directory containing matching files.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.names",
+      "type": "array",
+      "meaning": "Matched AI app or site names found in the Windows notification database.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.names[]",
+      "type": "string",
+      "meaning": "One matched AI app or site name found in the Windows notification database.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.modified",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "ISO-8601 UTC last-write timestamp of the newest readable notification database file.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.files",
+      "type": "integer",
+      "meaning": "Count of downloaded files whose Zone.Identifier matched a listed AI site.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.files_checked",
+      "type": "integer",
+      "meaning": "Total number of downloaded files inspected during the download check.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.newest",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "ISO-8601 UTC last-write timestamp of the newest matched download, or null if none matched.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.by_service",
+      "type": "array",
+      "meaning": "Breakdown of matched downloaded files grouped by AI service.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.by_service[].service",
+      "type": "string",
+      "meaning": "Catalog identifier of the AI service matched in download marks.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.by_service[].name",
+      "type": "string",
+      "meaning": "Display name of the AI service matched in download marks.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.by_service[].files",
+      "type": "integer",
+      "meaning": "Count of matched downloaded files attributed to this AI service.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.by_type",
+      "type": "array",
+      "meaning": "Breakdown of matched downloaded files grouped by file extension.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.by_type[].type",
+      "type": "string",
+      "meaning": "Lowercase file extension of matched downloads, or '(none)' when absent.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.by_type[].files",
+      "type": "integer",
+      "meaning": "Count of matched downloaded files having this extension.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.seen_in",
+      "type": "array",
+      "meaning": "List of local evidence sources that triggered a cloud-account evidence item.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.seen_in[]",
+      "type": "string",
+      "meaning": "One local evidence source label that observed the cloud service.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.timestamp_anomalies",
+      "type": "array",
+      "meaning": "List of out-of-range or future file timestamps detected in this result.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.timestamp_anomalies[].field",
+      "type": "string",
+      "meaning": "Relative path of the result timestamp field that was flagged as anomalous.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.timestamp_anomalies[].value",
+      "type": "string",
+      "meaning": "Raw ISO-8601 timestamp string that triggered the anomaly.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.timestamp_anomalies[].reason",
+      "type": "string",
+      "meaning": "Category of the timestamp anomaly.",
+      "allowed_values": [
+        "before_supported_epoch",
+        "after_supported_epoch",
+        "after_check"
+      ],
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.device_local_activity",
+      "type": "null",
+      "meaning": "Always null in this version: LUMINOL 0.1.2 does not separate visits made on this computer from visits synced from another device.",
+      "allowed_values": [
+        null
+      ]
+    },
+    {
+      "path": "evidence[].result.profiles",
+      "type": "array",
+      "meaning": "Per-profile results for every discovered browser profile."
+    },
+    {
+      "path": "evidence[].result.profiles[].browser",
+      "type": "string",
+      "meaning": "Display name of the browser owning this profile."
+    },
+    {
+      "path": "evidence[].result.profiles[].profile",
+      "type": "string",
+      "meaning": "Leaf folder name of the browser profile."
+    },
+    {
+      "path": "evidence[].result.profiles[].engine",
+      "type": "string",
+      "meaning": "Browser storage engine family determining SQLite table schema.",
+      "allowed_values": [
+        "chromium",
+        "gecko"
+      ]
+    },
+    {
+      "path": "evidence[].result.profiles[].visit_origin",
+      "type": "string",
+      "meaning": "Origin of the visited-page records; always unknown in this version (see device_local_activity).",
+      "allowed_values": [
+        "unknown"
+      ]
+    },
+    {
+      "path": "evidence[].result.profiles[].readable",
+      "type": "boolean",
+      "meaning": "True when the profile's history or surviving WAL could be read (completely or partially)."
+    },
+    {
+      "path": "evidence[].result.profiles[].partial",
+      "type": "boolean",
+      "meaning": "True when the profile was unreadable, reconstructed from WAL only, or only partly read."
+    },
+    {
+      "path": "evidence[].result.profiles[].reason",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "Machine reason code explaining why the profile was partial or unreadable, or null when cleanly read.",
+      "allowed_values": [
+        null,
+        "history_missing",
+        "listed_profile_missing",
+        "network_path",
+        "linked",
+        "companion_without_main",
+        "locked",
+        "damaged",
+        "cloud_only",
+        "too_large",
+        "changed_during_copy",
+        "wal_header_invalid",
+        "wal_incompatible",
+        "wal_damaged_after_frame_<n>",
+        "wal_only"
+      ]
+    },
+    {
+      "path": "evidence[].result.profiles[].services",
+      "type": "array",
+      "meaning": "Display names of catalog AI services matched by joined visited URLs in this profile."
+    },
+    {
+      "path": "evidence[].result.profiles[].services[]",
+      "type": "string",
+      "meaning": "Display name of one matched AI service in this browser profile."
+    },
+    {
+      "path": "evidence[].result.profiles[].service_ids",
+      "type": "array",
+      "meaning": "Sorted unique catalog identifiers of matched AI services in this profile."
+    },
+    {
+      "path": "evidence[].result.profiles[].service_ids[]",
+      "type": "string",
+      "meaning": "Catalog identifier of one matched AI service in this browser profile."
+    },
+    {
+      "path": "evidence[].result.profiles[].modified",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "ISO-8601 UTC last-write timestamp of the read history or WAL file, or null when unreadable."
+    },
+    {
+      "path": "evidence[].result.profiles[].source",
+      "type": "string",
+      "meaning": "Evidence source tag emitted when records were recovered without a main database file.",
+      "allowed_values": [
+        "wal_only"
+      ],
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.profiles[].record_state",
+      "type": "string",
+      "meaning": "Evidentiary state label for records reconstructed from a surviving WAL without its main database.",
+      "allowed_values": [
+        "reconstructed"
+      ],
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.profiles[].frames_unread_after_damage",
+      "type": "integer",
+      "meaning": "Number of WAL frames or frame slots after damage or invalid header that could not be read.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.profiles[].url_row_without_visit",
+      "type": "integer",
+      "meaning": "Count of URL rows recovered from a WAL-only read whose visit row was not recovered and therefore not counted as a visit.",
+      "optional": true
+    },
+    {
+      "path": "evidence[].result.discovery_issues",
+      "type": "array",
+      "meaning": "List of browser profile-manifest discovery failures encountered before profile reading."
+    },
+    {
+      "path": "evidence[].result.discovery_issues[].browser",
+      "type": "string",
+      "meaning": "Display name of the browser whose profile discovery manifest failed."
+    },
+    {
+      "path": "evidence[].result.discovery_issues[].reason",
+      "type": "string",
+      "meaning": "Machine reason code describing why browser profile discovery failed.",
+      "allowed_values": [
+        "local_state_unreadable",
+        "profiles_ini_unreadable",
+        "locked"
+      ]
+    },
+    {
+      "path": "evidence[].result.profiles_expected",
+      "type": "integer",
+      "meaning": "Total count of discovered browser profiles in the profiles array."
+    },
+    {
+      "path": "evidence[].result.profiles_read",
+      "type": "integer",
+      "meaning": "Count of discovered browser profiles with readable equal to true."
+    },
+    {
+      "path": "evidence[].result.profiles_not_checked",
+      "type": "integer",
+      "meaning": "Count of discovered browser profiles with readable equal to false."
+    },
+    {
+      "path": "evidence[].result.not_checked_reasons",
+      "type": "object",
+      "meaning": "Map from reason code to count of unreadable browser profiles (excluding discovery issues)."
+    },
+    {
+      "path": "evidence[].result.not_checked_reasons.*",
+      "type": "integer",
+      "meaning": "Count of unreadable browser profiles sharing one reason code."
+    },
+    {
+      "path": "cannot_answer",
+      "type": "array",
+      "meaning": "List of scope boundaries, partial-check warnings and timestamp caveats the report cannot answer."
+    },
+    {
+      "path": "cannot_answer[]",
+      "type": "string",
+      "meaning": "One plain-language limitation or partial-check statement."
+    },
+    {
+      "path": "lab_note",
+      "type": "string",
+      "meaning": "Disclosure describing the lab environment and dates behind cited retention measurements."
+    },
+    {
+      "path": "sources",
+      "type": "array",
+      "meaning": "Citation list for every source identifier referenced by any evidence item."
+    },
+    {
+      "path": "sources[].id",
+      "type": "string",
+      "meaning": "Unique identifier of one cited source."
+    },
+    {
+      "path": "sources[].label",
+      "type": "string",
+      "meaning": "Human-readable citation text describing the source."
+    },
+    {
+      "path": "sources[].kind",
+      "type": "string",
+      "meaning": "Evidence basis category of the cited source.",
+      "allowed_values": [
+        "measured",
+        "vendor",
+        "design",
+        "unknown"
+      ]
+    },
+    {
+      "path": "sources[].url",
+      "type": [
+        "string",
+        "null"
+      ],
+      "meaning": "Public reference URL for the cited source, or null when no external URL applies."
+    },
+    {
+      "path": "problems",
+      "type": "array",
+      "meaning": "List of non-fatal problems, partial-check notes and unreadable profile notices."
+    },
+    {
+      "path": "problems[]",
+      "type": "string",
+      "meaning": "One plain-language problem or partial-check message."
+    },
+    {
+      "path": "privacy",
+      "type": "string",
+      "meaning": "Disclosure summarizing what LUMINOL read, last-access effects and offline/timestamp network behavior."
+    },
+    {
+      "path": "timestamp_requested",
+      "type": "boolean",
+      "meaning": "True when the user opted in to request an OpenTimestamps proof for this report."
+    }
+  ]
+}

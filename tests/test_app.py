@@ -89,7 +89,8 @@ def test_browser_warning_on_existing_xaml_fallback(tc_profile, tmp_path):
     s = run_app(APP, tc_profile, str(out), "-BrowserProcessesForTest", "chrome,msedge")
     assert s["ok"] is True
     assert "Chrome is open" in s["browser_warning"] and "Edge is open" in s["browser_warning"]
-    assert "Close it for a complete check, or continue" in s["browser_warning"]
+    assert "history may be changing" in s["browser_warning"]
+    assert "Close it for a more complete check, or continue" in s["browser_warning"]
     assert report_of(s)["browsers_open"] == ["Chrome", "Edge"]
 
 
@@ -174,7 +175,14 @@ def test_every_finding_has_a_faithful_detail_view(shown):
         assert detail["title"] == item["evidence"]
         assert detail["why"] == item["why"]
         assert detail["action"] == item["action"]
-        assert detail["limit"] == "It reports whether a record exists and how old it is. It does not read conversation text or prove what a person said."
+        expected_limit = "It reports whether a record exists and how old it is. It does not read conversation text or prove what a person said."
+        version_notes = list(dict.fromkeys(app["message"] for app in item.get("version_checks", []) if app.get("message")))
+        if version_notes:
+            expected_limit += "\n" + "\n".join(version_notes)
+        assert detail["limit"] == expected_limit
+        for app in item.get("version_checks", []):
+            if app.get("message"):
+                assert app["message"] in [row["value"] for row in detail["observed"]]
         assert detail["absence"] == (report["absence_note"] if item["present"] is not True else "")
         assert detail["completed"] == report["generated_local"]
         assert detail["sources"] == [item["source"], *item.get("also_sources", [])]

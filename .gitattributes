@@ -1,4 +1,2 @@
-* text=auto
-*.cmd text eol=crlf
-*.ps1 text eol=crlf
-LICENSE -text
+# Files are stored exactly as released (the release zip's bytes); no line-ending conversion.
+* -text

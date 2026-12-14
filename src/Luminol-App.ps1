@@ -33,6 +33,9 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $checkPath = Join-Path $here 'Luminol-Check.ps1'
 $xamlPath = Join-Path $here 'ui\MainWindow.xaml'
 $iconPath = Join-Path $here 'ui\assets\luminol.ico'
+# Pass -OutDir to the check only when the user gave one: otherwise the check uses Documents\LUMINOL and its own Desktop /
+# TEMP fallback, as README and WHAT-IT-CHANGES say (independent review 0.1.2, B3).
+$OutDirGiven = [bool]$OutDir
 if (-not $OutDir) { $OutDir = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'LUMINOL' }
 
 # Element contract (docs/APP_PLAN.md): name -> required WPF type.
@@ -67,32 +70,45 @@ function Get-BrowserWarning {
   $running = if ($null -ne $BrowserProcessesForTest) { @($BrowserProcessesForTest | ForEach-Object { $_ -split ',' }) } else { @(Get-Process -ErrorAction SilentlyContinue | ForEach-Object { $_.ProcessName }) }
   $found = @($names.Keys | Where-Object { $running -contains $_ } | ForEach-Object { $names[$_] })
   if (-not $found.Count) { return '' }
-  return (@($found | ForEach-Object { "$_ is open, so its history is locked and may be reported as unreadable. Close it for a complete check, or continue." }) -join "`n")
+  return (@($found | ForEach-Object { "$_ is open; its history may be changing or unreadable. Close it for a more complete check, or continue." }) -join "`n")
 }
 
 function Confirm-BrowserOpen([string]$warning) {
+  $bc = New-Object Windows.Media.BrushConverter
   $dialog = New-Object Windows.Window
   $dialog.Title = 'LUMINOL browser check'
-  $dialog.Width = 500; $dialog.Height = 190
+  $dialog.Width = 520; $dialog.Height = 200
   $dialog.WindowStartupLocation = [Windows.WindowStartupLocation]::CenterOwner
   $dialog.Owner = $script:window
   $dialog.ResizeMode = [Windows.ResizeMode]::NoResize
+  $dialog.Background = $bc.ConvertFromString('#111419')
+  $dialog.Foreground = $bc.ConvertFromString('#F0F3F7')
+  if ($script:window) { $dialog.FontFamily = $script:window.FontFamily }
+  $dialog.FontSize = 13.5
   $panel = New-Object Windows.Controls.StackPanel
-  $panel.Margin = New-Object Windows.Thickness 20
+  $panel.Margin = New-Object Windows.Thickness 24
   $label = New-Object Windows.Controls.TextBlock
   $label.Text = $warning; $label.TextWrapping = [Windows.TextWrapping]::Wrap
+  $label.Foreground = $bc.ConvertFromString('#F0F3F7')
+  $label.LineHeight = 21
   [void]$panel.Children.Add($label)
   $buttons = New-Object Windows.Controls.StackPanel
   $buttons.Orientation = [Windows.Controls.Orientation]::Horizontal
   $buttons.HorizontalAlignment = [Windows.HorizontalAlignment]::Right
-  $buttons.Margin = New-Object Windows.Thickness 0,20,0,0
+  $buttons.Margin = New-Object Windows.Thickness 0,22,0,0
   $again = New-Object Windows.Controls.Button
-  $again.Content = 'Check again'; $again.Padding = New-Object Windows.Thickness 12,6,12,6
+  $again.Content = 'Check again'; $again.Padding = New-Object Windows.Thickness 14,7,14,7
+  $again.Background = $bc.ConvertFromString('#161B22')
+  $again.Foreground = $bc.ConvertFromString('#E6ECF4')
+  $again.BorderBrush = $bc.ConvertFromString('#343E4D')
   $again.Add_Click({ $dialog.DialogResult = $false; $dialog.Close() })
   [void]$buttons.Children.Add($again)
   $continue = New-Object Windows.Controls.Button
-  $continue.Content = 'Continue'; $continue.Padding = New-Object Windows.Thickness 12,6,12,6
+  $continue.Content = 'Continue'; $continue.Padding = New-Object Windows.Thickness 14,7,14,7
   $continue.Margin = New-Object Windows.Thickness 10,0,0,0
+  $continue.Background = $bc.ConvertFromString('#1D4E7A')
+  $continue.Foreground = $bc.ConvertFromString('#FFFFFF')
+  $continue.BorderBrush = $bc.ConvertFromString('#3D79B0')
   $continue.Add_Click({ $dialog.DialogResult = $true; $dialog.Close() })
   [void]$buttons.Children.Add($continue)
   [void]$panel.Children.Add($buttons)
@@ -103,7 +119,8 @@ function Confirm-BrowserOpen([string]$warning) {
 # ------------------------------------------------------------------------------------------------ fallback
 function Start-PlainCheck([string]$why) {
   Write-Host "LUMINOL: the app window could not be shown ($why). Running the plain check; the report opens in your browser." -ForegroundColor Yellow
-  $args2 = @{ OutDir = $OutDir }
+  $args2 = @{}
+  if ($OutDirGiven) { $args2.OutDir = $OutDir }
   if ($ProfileRoot) { $args2.ProfileRoot = $ProfileRoot }
   if ($Now) { $args2.Now = $Now }
   if ($NoOpen) { $args2.NoOpen = $true }
@@ -274,6 +291,16 @@ function Get-ObservedRows($e) {
       }
     }
   }
+  if (Has $e 'version_checks') {
+    foreach ($app in @($e.version_checks)) {
+      foreach ($key in 'name', 'version', 'status', 'source', 'message') {
+        if ((Has $app $key) -and $null -ne $app.$key -and $app.$key -is [string]) {
+          $label = switch ($key) { 'name' { 'Name' } 'version' { 'Version' } 'status' { 'Version' } 'source' { 'Source' } 'message' { 'Note' } }
+          [void]$rows.Add([pscustomobject]@{ label = $label; value = [string]$app.$key })
+        }
+      }
+    }
+  }
   return , @($rows)
 }
 
@@ -281,12 +308,16 @@ function Show-EvidenceDetail($e) {
   if ($null -eq $e -or $null -eq $script:report) { return }
   $script:ui.DetailSource.Text = [string]$e.source
   $script:ui.DetailTitle.Text = [string]$e.evidence
-  $script:ui.DetailStatus.Text = $(if ($e.present -eq $true) { 'Evidence found' } elseif ($e.present -eq $false) { 'Looked for, not found' } else { 'Could not be checked' })
+  $script:ui.DetailStatus.Text = $(if ($e.present -eq $true) { 'Evidence found' } elseif ((Has $e 'version_status') -and $e.version_status -eq 'untested') { 'untested' } elseif ($e.present -eq $false) { 'Looked for, not found' } else { 'Could not be checked' })
   $script:ui.DetailObserved.ItemsSource = Get-ObservedRows $e
   $script:ui.DetailWhy.Text = [string]$e.why
   $script:ui.DetailAbsence.Text = $(if ($e.present -ne $true -and (Has $script:report 'absence_note')) { [string]$script:report.absence_note } else { '' })
   $script:ui.DetailAbsence.Visibility = $(if ($script:ui.DetailAbsence.Text) { 'Visible' } else { 'Collapsed' })
   $script:ui.DetailDoesNotEstablish.Text = 'It reports whether a record exists and how old it is. It does not read conversation text or prove what a person said.'
+  if (Has $e 'version_checks') {
+    $versionNotes = @($e.version_checks | Where-Object { $_.message } | ForEach-Object { [string]$_.message } | Select-Object -Unique)
+    if ($versionNotes.Count) { $script:ui.DetailDoesNotEstablish.Text += "`n" + ($versionNotes -join "`n") }
+  }
   $script:ui.DetailLifetime.Visibility = $(if ($e.clock) { 'Visible' } else { 'Collapsed' })
   $script:ui.DetailClockStatus.DataContext = $e.clock.status
   $script:ui.DetailClockHeadline.Text = [string]$e.clock.headline
@@ -307,7 +338,11 @@ function Show-EvidenceDetail($e) {
 function Close-EvidenceDetail {
   $script:ui.EvidenceDetailView.Visibility = 'Collapsed'
   $script:ui.ResultsOverview.Visibility = 'Visible'
-  if ($script:detailOrigin) { [void]$script:detailOrigin.Focus() }
+  if ($script:detailOrigin) {
+    $script:ui.ResultsOverview.UpdateLayout()
+    $script:detailOrigin.BringIntoView()
+    [void]$script:detailOrigin.Focus()
+  }
   $script:detailOrigin = $null
 }
 
@@ -316,6 +351,9 @@ function Show-Error([string]$message) {
   if ($script:ui.ReportPathText) {
     $where = @()
     foreach ($k in 'html', 'json') { if ($script:paths[$k] -and (Test-Path -LiteralPath $script:paths[$k])) { $where += "$($k.ToUpper()): $($script:paths[$k])" } }
+    # Mask after building the text, so the visible words stay frozen (V0-a) and no path shows the account (B2).
+    $OutDir = Hide-UserText $OutDir
+    $where = @($where | ForEach-Object { Hide-UserText $_ })
     $script:ui.ReportPathText.Text = $(if ($where.Count) { $where -join "`n" } else { "No report was written. Report folder: $OutDir" })
   }
   Set-State 'Error' 'The check did not finish'
@@ -343,6 +381,8 @@ function Get-SummaryText($d) {
   [void]$lines.Add("$($d.summary.evidence_found) kind(s) of AI evidence found, $($d.summary.urgent) at risk soon. AI services seen: $svc.")
   if ((Has $d 'absence_note') -and ($noSvc -or $d.summary.not_found -gt 0 -or $d.summary.evidence_found -eq 0)) { [void]$lines.Add([string]$d.absence_note) }
   if ((Has $d 'last_access_message') -and $d.last_access_message) { [void]$lines.Add([string]$d.last_access_message) }
+  $versionNotes = @($d.evidence | ForEach-Object { if (Has $_ 'version_checks') { $_.version_checks } } | Where-Object { $_.message } | ForEach-Object { "$($_.name): $($_.message)" } | Select-Object -Unique)
+  foreach ($versionNote in $versionNotes) { [void]$lines.Add([string]$versionNote) }
   if ($d.summary.partial_checks -gt 0) {
     [void]$lines.Add("$($d.summary.partial_checks) check(s) were partial. Counts and absences may be incomplete; open the full report.")
     foreach ($problem in $d.problems) { if ($problem -match 'partial|stopped after') { [void]$lines.Add([string]$problem) } }
@@ -359,8 +399,33 @@ function Get-SummaryText($d) {
   }
   [void]$lines.Add("Measured lifetimes: $($d.lab_note)")
   if ((Has $d 'hold_notice') -and $d.hold_notice -and $d.hold_notice.text) { [void]$lines.Add(''); [void]$lines.Add([string]$d.hold_notice.text); [void]$lines.Add('') }
-  if ($script:paths.html) { [void]$lines.Add("Full report: $($script:paths.html)") }
+  if ($script:paths.html) { [void]$lines.Add("Full report: $(Hide-UserPath $script:paths.html)") }
   return ($lines -join "`r`n")
+}
+
+# The copied summary is pasted into tickets and emails: its report path must not carry the Windows account name
+# (HQ defect S22, 20 Nov 2026). Same rule as the report itself: the profile folder is shown as %USERPROFILE%.
+function Hide-UserPath([string]$path) {
+  foreach ($root in @($ProfileRoot, $env:USERPROFILE)) {
+    if (-not $root) { continue }
+    $root = $root.TrimEnd('\')
+    if ($path.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { return '%USERPROFILE%' + $path.Substring($root.Length) }
+  }
+  # A report saved outside the profile (a redirected Documents folder) can still name the account: show the file only.
+  if ($env:USERNAME -and $path -match ('(?i)(^|\\)' + [regex]::Escape($env:USERNAME) + '(\\|$)')) { return [IO.Path]::GetFileName($path) }
+  return $path
+}
+
+# Free text (an exception message, a PowerShell error record) can quote a full path anywhere in a sentence: mask every
+# profile root, every X:\Users\<name> and the account name as a path segment (independent review 0.1.2, B2).
+function Hide-UserText([string]$text) {
+  if (-not $text) { return $text }
+  foreach ($root in @($ProfileRoot, $env:USERPROFILE)) {
+    if ($root) { $text = [regex]::Replace($text, [regex]::Escape($root.TrimEnd('\')), '%USERPROFILE%', [Text.RegularExpressions.RegexOptions]::IgnoreCase) }
+  }
+  $text = [regex]::Replace($text, '(?i)[A-Za-z]:\\Users\\[^\\/\r\n"'']+', '%USERPROFILE%')
+  if ($env:USERNAME) { $text = [regex]::Replace($text, '(?i)(?<=\\)' + [regex]::Escape($env:USERNAME) + '(?=\\|$|[\s"''.,)])', '%USERNAME%') }
+  return $text
 }
 
 # ------------------------------------------------------------------------------------------------ running the check
@@ -372,7 +437,8 @@ function New-CheckRun {
   $rs.Open()
   $ps = [PowerShell]::Create()
   $ps.Runspace = $rs
-  [void]$ps.AddCommand($checkPath).AddParameter('NoOpen', $true).AddParameter('OutDir', $OutDir).AddParameter('ProgressSink', $sync)
+  [void]$ps.AddCommand($checkPath).AddParameter('NoOpen', $true).AddParameter('ProgressSink', $sync)
+  if ($OutDirGiven) { [void]$ps.AddParameter('OutDir', $OutDir) }
   if ($ProfileRoot) { [void]$ps.AddParameter('ProfileRoot', $ProfileRoot) }
   if ($Now) { [void]$ps.AddParameter('Now', $Now) }
   if ($null -ne $BrowserProcessesForTest) { [void]$ps.AddParameter('BrowserProcessesForTest', $BrowserProcessesForTest) }
@@ -386,7 +452,7 @@ function Complete-CheckRun($run) {
     [void]$run.ps.EndInvoke($run.handle)
     $errs = @($run.ps.Streams.Error | ForEach-Object { $_.ToString() })
     if ($run.sync['error']) { $out.message = [string]$run.sync['error'] }
-    elseif (-not $run.sync['done']) { $out.message = 'The check stopped before writing its report.' + $(if ($errs.Count) { ' ' + ($errs -join ' ') } else { '' }) }
+    elseif (-not $run.sync['done']) { $out.message = 'The check stopped before writing its report.' + $(if ($errs.Count) { ' ' + (Hide-UserText ($errs -join ' ')) } else { '' }) }
     else {
       $script:paths.html = $run.sync['html']; $script:paths.json = $run.sync['json']
       $out.json = [IO.File]::ReadAllText($run.sync['json'], [Text.Encoding]::UTF8)
@@ -394,6 +460,7 @@ function Complete-CheckRun($run) {
     }
   } catch {
     $out.message = "The check failed: $($_.Exception.Message)"
+    $out.message = Hide-UserText $out.message
     if ($run.sync['html']) { $script:paths.html = $run.sync['html']; $script:paths.json = $run.sync['json'] }
   } finally {
     $run.ps.Dispose(); $run.rs.Dispose()

@@ -1,0 +1,146 @@
+# Rebuild a published release from its tag and attest it, only if the rebuild is byte-identical.
+# Run by hand (Actions > Verify release and attest > Run workflow) with the release tag, for example v0.1.1.
+#
+# 1. Check out the tag and confirm the checked-out commit is the tag's commit.
+# 2. Rebuild the zip with tools/build.ps1 in Windows PowerShell 5.1, from the committed files exactly as stored.
+# 3. Download the published zip and its .sha256 file from the release.
+# 4. Continue only if rebuilt zip = published zip = the .sha256 file. Otherwise the run fails and nothing is attested.
+# 5. Attest the zip (build provenance) and its SBOM (CycloneDX, from tools/make_sbom.py), signed by GitHub with
+#    Sigstore. Check with:  gh attestation verify LUMINOL-Check-<version>.zip --repo adilshadowaiforensics/luminol
+#
+# A tag made before this workflow existed (v0.1.1) is rebuilt from the tag, but the attestation's provenance names
+# the commit this workflow ran from; the run log and summary name the tag's commit. Nothing is uploaded to the
+# release: the SBOM is kept as a run artifact.
+name: Verify release and attest
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to rebuild and verify (for example v0.1.1)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild-verify-attest:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Check the tag name
+        shell: powershell
+        run: |
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+$') { throw "Tag must look like v1.2.3, got '$env:TAG'" }
+
+      - name: Check out the release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          path: release-source
+          persist-credentials: false
+
+      - name: Check out this workflow's tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: workflow-tools
+          persist-credentials: false
+
+      - name: Use the files exactly as stored, and confirm the commit
+        shell: powershell
+        working-directory: release-source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The release zip holds the committed bytes as stored (CRLF scripts). Turn off line-ending conversion for
+          # this checkout so the working tree, git status and git archive all see exactly those bytes.
+          Set-Content -LiteralPath .git/info/attributes -Value '* -text' -Encoding ascii
+          git checkout -q -- .
+          if ($LASTEXITCODE -ne 0) { throw 'git checkout failed' }
+          $dirty = @(git status --porcelain)
+          if ($dirty.Count) { throw "Checkout is not clean: $($dirty -join '; ')" }
+          $head = (git rev-parse HEAD).Trim()
+          $tagCommit = (git rev-parse "refs/tags/$($env:TAG)^{commit}").Trim()
+          if ($head -ne $tagCommit) { throw "Checked-out commit $head is not the tag's commit $tagCommit" }
+          "Tag $($env:TAG) = commit $tagCommit; workflow commit $($env:GITHUB_SHA)"
+          "TAG_COMMIT=$tagCommit" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Rebuild with tools/build.ps1
+        shell: powershell
+        working-directory: release-source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:TAG.Substring(1)
+          try {
+            & .\tools\build.ps1
+          } catch {
+            # Releases up to 0.1.1 also build a test kit from tools\testkit, which is not in the public repository.
+            # That step runs after the release zip is written. Accept only that one error; anything else fails.
+            if ($_.Exception.Message -notmatch 'tools\\testkit' -or -not (Test-Path -LiteralPath "dist\LUMINOL-Check-$version.zip")) { throw }
+            'Test kit not built (tools\testkit is not in the public repository); the release zip was built before it.'
+          }
+          if (-not (Test-Path -LiteralPath "dist\LUMINOL-Check-$version.zip")) { throw "Rebuild did not produce LUMINOL-Check-$version.zip" }
+
+      - name: Download the published zip and its .sha256 file
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:TAG.Substring(1)
+          New-Item -ItemType Directory -Path published | Out-Null
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --dir published --pattern "LUMINOL-Check-$version.zip" --pattern "LUMINOL-Check-$version.zip.sha256"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not download the release assets' }
+
+      - name: Compare rebuilt, published and .sha256 (must all match)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:TAG.Substring(1)
+          $name = "LUMINOL-Check-$version.zip"
+          $rebuilt = (Get-FileHash -LiteralPath "release-source\dist\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $published = (Get-FileHash -LiteralPath "published\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $sidecar = ((Get-Content -LiteralPath "published\$name.sha256" -Raw).Trim() -split '\s+')[0].ToLowerInvariant()
+          "rebuilt   $rebuilt", "published $published", "sha256    $sidecar" | ForEach-Object { $_ }
+          $summary = @("### $name", '', "Tag $($env:TAG) = commit $($env:TAG_COMMIT)", '', '| Source | SHA-256 |', '|---|---|',
+            "| Rebuilt from the tag | ``$rebuilt`` |", "| Published release asset | ``$published`` |", "| Published .sha256 file | ``$sidecar`` |")
+          if ($rebuilt -ne $published -or $published -ne $sidecar) {
+            $summary += '', '**NOT IDENTICAL: nothing was attested.**'
+            $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            throw 'Rebuilt zip, published zip and .sha256 file do not all match. Nothing is attested.'
+          }
+          $summary += '', 'All three match: the published zip is the zip this tag builds.'
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Make the SBOM (CycloneDX)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:TAG.Substring(1)
+          $sbom = "LUMINOL-Check-$version.cdx.json"
+          python -I workflow-tools/tools/make_sbom.py "published/LUMINOL-Check-$version.zip" $sbom
+          if ($LASTEXITCODE -ne 0) { throw 'SBOM generation failed' }
+          "SBOM_PATH=$sbom" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: published/LUMINOL-Check-*.zip
+
+      - name: Attest the SBOM
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-path: published/LUMINOL-Check-*.zip
+          sbom-path: ${{ env.SBOM_PATH }}
+
+      - name: Keep the SBOM as a run artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ inputs.tag }}
+          path: ${{ env.SBOM_PATH }}
+          if-no-files-found: error

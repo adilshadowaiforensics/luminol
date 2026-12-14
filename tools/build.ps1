@@ -21,6 +21,8 @@ if (-not $AllowDirty) {
 # Check every text source copied into the ZIP or public export. Build the marker from
 # characters so this guard does not flag its own source in the public repository.
 $marker = [string][char]123 + [string][char]123
+# Card wording placeholders (double square brackets around ID-TEXT-n) wait for strategy's words; a release never ships them (HQ 11 Dec 2026).
+$wordingPlaceholder = '\[\[[A-Z][A-Z0-9]*-TEXT-[0-9]+\]\]'
 $publicInputs = @('README.md', 'src', 'docs/public', 'tools/build.ps1', 'docs/sample-report.json',
   'tools/measure_changes.py', 'docs/testing/l2b-measurement-2026-10-23.json',
   'docs/testing/l4-measurement-2026-10-24.json',
@@ -33,7 +35,8 @@ foreach ($relative in $publicInputs) {
   $filesToCheck = if ((Get-Item -LiteralPath $path).PSIsContainer) { @(Get-ChildItem -LiteralPath $path -File -Recurse) } else { @(Get-Item -LiteralPath $path) }
   foreach ($file in $filesToCheck) {
     if ($file.Extension -notin @('.ps1', '.cmd', '.json', '.html', '.md', '.txt', '.py', '.xaml', '')) { continue }
-    if ([IO.File]::ReadAllText($file.FullName).Contains($marker)) { $placeholderHits += $relative + ': ' + $file.Name }
+    $text = [IO.File]::ReadAllText($file.FullName)
+    if ($text.Contains($marker) -or [regex]::IsMatch($text, $wordingPlaceholder)) { $placeholderHits += $relative + ': ' + $file.Name }
   }
 }
 if ($placeholderHits.Count) {
